@@ -53,3 +53,34 @@ main#notities{margin-top:20px}
 .reading strong{display:inline-block;margin-top:6px}
 .lesson-notes h2{margin-bottom:0}
 @media(max-width:760px){.grid.resources{grid-template-columns:1fr}}
+
+#route h2{margin-top:8px}
+.now,.stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.now{background:#113f41;color:white;border-radius:16px;padding:24px 28px;align-items:center;gap:6%}
+.now small,.now a{color:#ffcb88}
+.now h3{font-size:1.45rem}
+.now p{color:#e3f3ee;margin-bottom:8px}
+.meters label{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;background:none;padding:0;margin:0;border:0;cursor:default;font-size:.96rem}
+.meters span{color:#ffcb88}
+.meters progress{display:block;width:100%;height:10px;border:none;border-radius:10px;overflow:hidden;background:#456968;color:#ffcb88;margin:9px 0 0}
+.meters progress:first-of-type{margin-bottom:20px}
+.meters progress::-webkit-progress-bar{background:#456968}
+.meters progress::-webkit-progress-value{background:#ffcb88}
+.meters progress::-moz-progress-bar{background:#ffcb88}
+#lesplan,.allmodules{margin-top:28px;scroll-margin-top:16px}
+#lesplan p{max-width:95ch}
+.stage ol{padding:0;margin:14px 0 0;list-style:none}
+.stage li{display:grid;grid-template-columns:2.5em 1fr auto;align-items:baseline;gap:6px;padding:9px 0;border-top:1px solid #e4ebe7;font-size:.96rem}
+.stage li b{font-variant-numeric:tabular-nums}
+.stage li strong{font-size:.83rem;color:#52686a;font-weight:600}
+.stage .done strong{color:#00695e}
+.stage .done strong:before{content:"✓ "}
+.stage .active strong,.stage .pause strong{color:#934400}
+.stage .active{background:#fff3dc;box-shadow:0 0 0 5px #fff3dc;border-color:transparent}
+.stage p{margin:12px 0 0;color:#43595c;font-size:.92em}
+.stage:last-child{grid-column:1/-1}
+@media(max-width:960px){.now,.stages{grid-template-columns:1fr;gap:16px}}
+@media(max-width:530px){.now,.stage{padding:18px}.stage li{grid-template-columns:2.5em 1fr;gap:1px}.stage li strong{grid-column:2}.stage .done strong:before{content:"✓ "}.route{grid-template-columns:1fr 1fr}.route li{padding:9px;font-size:.88rem}}
+.route-jumps{margin-bottom:16px}
+.route-jumps a[href="#deel-3"]{background:#00695e;color:white}
+.stage,.allmodules{scroll-margin-top:16px}
