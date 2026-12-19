@@ -5,35 +5,32 @@ import nl.robbertvdzon.tiktak.impl.ReportService
 import nl.robbertvdzon.tiktak.impl.TrainingDataService
 import nl.robbertvdzon.tiktak.impl.TrainingService
 
-// De proef: begin willekeurig, train, train nog meer, en bekijk na iedere stap de score.
-
-private const val SEED = 42
+// Hoe lang er in de eerste en de tweede ronde getraind wordt.
 private const val FIRST_EPOCHS = 100
 private const val EXTRA_EPOCHS = 900
-private const val EMBEDDING_WIDTH = 2
 
-// Het patroon dat het model moet leren.
-private const val PATTERN = "tik tik tak tak tik tik tak tak tik tik"
-
-// Hier kies je welke implementaties gebruikt worden.
 fun main() {
-    val data: TrainingData = TrainingDataService()
+    trainAndReport(tikTakConfig)
+}
+
+// Begin willekeurig, train, train nog meer, en bekijk na iedere stap de score.
+private fun trainAndReport(config: TextTaskConfig) {
+    // Hier kies je welke implementaties gebruikt worden.
+    val data: TrainingData = TrainingDataService(config.words, config.rows)
     val training: Training = TrainingService()
     val report: Report = ReportService(data)
     val model: TrainableModel = ModelService.random(
-        ModelConfig(data.inputCount, EMBEDDING_WIDTH, outputCount = data.words.size),
-        SEED,
+        ModelConfig(data.inputCount, config.embeddingWidth, outputCount = data.words.size),
+        config.seed,
     )
 
-    val examples = data.examples(PATTERN)
+    println(config.title)
+    report.printScore("1. Random gewichten", model, data.examples)
 
-    println("Trainen in rondes (klein model, twee tokens context)")
-    report.printScore("1. Random gewichten", model, examples)
-
-    training.train(model, examples, FIRST_EPOCHS)
-    report.printScore("2. Na $FIRST_EPOCHS epochs", model, examples)
+    training.train(model, data.examples, FIRST_EPOCHS)
+    report.printScore("2. Na ${FIRST_EPOCHS} epochs", model, data.examples)
 
     // Hetzelfde model traint verder, vanaf waar het was.
-    training.train(model, examples, EXTRA_EPOCHS)
-    report.printScore("3. Na ${FIRST_EPOCHS + EXTRA_EPOCHS} epochs", model, examples)
+    training.train(model, data.examples, EXTRA_EPOCHS)
+    report.printScore("3. Na ${FIRST_EPOCHS + EXTRA_EPOCHS} epochs", model, data.examples)
 }

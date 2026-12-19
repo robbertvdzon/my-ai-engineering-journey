@@ -11,8 +11,8 @@ interface TrainingData {
     // Het aantal verschillende invoeren.
     val inputCount: Int
 
-    // Maakt van een tekst trainingsvoorbeelden.
-    fun examples(text: String): List<Example>
+    // De voorbeelden waarop getraind wordt.
+    val examples: List<Example>
 
     // De invoer als leesbare tekst.
     fun inputName(inputId: Int): String
