@@ -22,18 +22,26 @@ button[aria-pressed=true]{color:white;background:#125cba}button:disabled{opacity
 .controls{justify-content:flex-start;margin:16px 0}#train td{font-size:18px}td em{display:block;color:#a24508;font:600 14px Menlo,monospace}
 details{margin-top:16px}summary{cursor:pointer;font-weight:bold}
 @media(max-width:980px){.grid{grid-template-columns:1fr}body{font-size:16px}article,section{padding:14px}td,code,#train td{font-size:clamp(14px,3.8vw,20px)}th,td{font-size:14px;padding:4px}td em{font-size:12px}.eq{gap:6px;padding:8px}.eq strong{width:100%}button{padding:6px 10px}}
+.eq{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;gap:6px;padding:7px}
+.eq strong{width:auto}.eq code{display:block;font-size:clamp(14px,1.32vw,19px)}.pair{padding:1px}
+.eq small{font-size:14px}.eq b{font-size:16px}
+article{padding:14px 20px}article th,article td{padding:4px}article table{margin:4px 0}
+#results .grid>div{overflow:auto}
+@media(min-width:981px){#train .grid{grid-template-columns:1.35fr 1fr}#train td{font-size:16px}td em{font-size:12px}}
+@media(max-width:980px){.eq{grid-template-columns:1fr 1fr}.eq strong,.eq>div:last-child{grid-column:span 2}.eq b{display:block}article{padding:10px}article th,article td{padding:3px;font-size:clamp(12px,3.7vw,18px)}#e th:first-child{width:auto}#results>table{font-size:12px}#results>table th{font-size:12px}}
+@media(min-width:1350px){body{padding-block:14px;font-size:17px}.grid{margin:12px 0}article,section{padding:10px 18px}article th,article td{padding:3px}.eq{margin:6px 0}}
 </style>
-<header><h1>Tik-Tak · Van invoer naar voorspelling</h1><small>MODULE 1　 /　 3 invoertokens → 2 componenten → 2 scores</small></header>
-<p>Een component is één getal in de rij die je opzoekt. Kolom 0 van E hoort bij rij 0 van W. Voor component 1 geldt hetzelfde.</p>
+<header><h1>Tik-Tak · Van invoer naar voorspelling</h1><small>MODULE 1　 /　 3 invoertokens → 4 componenten → 2 scores</small></header>
+<p>Een component is één van de vier getallen waarmee het model een token beschrijft. Zo hoort kolom C2 van E bij rij C2 van W.</p>
 <div class="grid">
 <article><h2 class="blue">E · Wat hoort bij het huidige token?</h2>
-<p>Elke rij hoort bij één invoertoken. De twee kolommen geven samen de twee getallen waarmee je verder rekent.</p>
+<p>Elke rij hoort bij één invoertoken. De vier getallen in die rij vormen samen de embedding van dat token.</p>
 <div id="e"></div>
-<p class="blue"><b>3 × 2 = 6 gewichten.</b> De blauwe rij is de invoer voor W.</p></article>
+<p class="blue"><b>3 × 4 = 12 gewichten.</b> De blauwe rij is de invoer voor W.</p></article>
 <article><h2 class="green">W · Hoe telt elk getal mee voor het vervolg?</h2>
 <p>Elke rij hoort bij één component. Elke kolom hoort bij één mogelijke uitkomst. ‘start’ kan nooit de uitkomst zijn.</p>
-<div id="w"></div><p>Een gewicht van −1 keert het teken om. Een gewicht van +1 laat het getal gelijk.</p>
-<p class="green"><b>2 × 2 = 4 gewichten.</b> Samen met E zijn dat er tien.</p></article>
+<div id="w"></div>
+<p class="green"><b>4 × 2 = 8 gewichten.</b> Samen met E zijn dat er twintig.</p></article>
 </div>
 <section><div class="row"><h2>Vermenigvuldig per component en tel op</h2><div id="tokens">Invoer　<button>start</button> <button>tik</button> <button>tak</button></div></div>
 <div id="math" aria-live="polite"></div>
@@ -45,14 +53,14 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:bold}
 <div id="results" aria-live="polite"></div>
 <details><summary>Hoe bereken je de eerste stap met alleen E op nul?</summary>
 <p>Voor ‘start’ zijn beide scores nul. Softmax maakt daar twee kansen van 0,5 van. We willen kans 1 voor ‘tik’ en 0 voor ‘tak’. Bij softmax met kruis­entropie is de afgeleide naar de scores gelijk aan kans min doel, dus [−0,5, +0,5].</p>
-<p>Backpropagation rekent die fout terug via de twee rijen van W. Voor component 0 krijg je (−0,5 × −1) + (0,5 × 1) = 1. Voor component 1 krijg je (−0,5 × 1) + (0,5 × −1) = −1.</p>
-<p>Gradient descent trekt de gradiënt maal de stapgrootte af. Met stapgrootte 0,5 wordt de rij van ‘start’ dus [0 − 0,5 × 1, 0 − 0,5 × (−1)] = [−0,5, +0,5]. W verandert pas bij de tweede stap omdat de oude E eerst nul was.</p>
+<p>Backpropagation rekent die fout terug via de vier rijen van W. Voor component 0 krijg je (−0,5 × −1) + (0,5 × 1) = 1. Voor component 1 krijg je (−0,5 × 1) + (0,5 × −1) = −1. De gewichten van componenten 2 en 3 zijn half zo groot. De hele gradiënt is [1, −1, 0,5, −0,5].</p>
+<p>Gradient descent trekt de gradiënt maal de stapgrootte af. Met stapgrootte 0,5 wordt de rij van ‘start’ dus [−0,5, +0,5, −0,25, +0,25]. W verandert pas bij de tweede stap omdat de oude E eerst nul was.</p>
 <p>We gebruiken de som van de drie verliezen, zonder afronding tijdens het rekenen. De loss per paar is de negatieve natuurlijke logaritme van de kans op het gewenste vervolg.</p></details>
 </section>
 <nav><a href="../../index.html#notities">← Aantekeningen</a>　 <a href="Taalmodel-met-acht-gewichten.pdf">Het oorspronkelijke model met acht gewichten (pdf)</a>　 <a href="Van-prompt-tot-antwoord-uitgebreid.pdf">Van prompt tot antwoord (pdf)</a></nav>
 <script>
-const $=id=>document.getElementById(id), inputs=['tik','tak','start'], outputs=['tik','tak'], components=['component 0','component 1']
-const E=[[1,.5],[.5,1],[.25,1]], W=[[-1,1],[1,-1]], target=[1,0,0]
+const $=id=>document.getElementById(id), inputs=['tik','tak','start'], outputs=['tik','tak'], components=['C0','C1','C2','C3']
+const E=[[.8,.2,.6,.4],[.2,.8,.4,.6],[.2,.6,.4,.8]], W=[[-1,1],[1,-1],[-.5,.5],[.5,-.5]], target=[1,0,0]
 const fmt=(x,n=2)=>x.toFixed(n).replace('.',',').replace('-','−')
 const signed=(x,n)=> (x>0?'+':'')+fmt(x,n)
 function table(rows,cols,values,corner,selected=-1,previous=null){
@@ -62,31 +70,32 @@ function table(rows,cols,values,corner,selected=-1,previous=null){
  return '<td class="'+(delta?'match':'')+'">'+(typeof x==='string'?x:fmt(x,previous?4:2))+(delta?'<em>Δ '+signed(delta,4)+'</em>':'')+'</td>'
  }).join('')+'</tr>').join('')+'</tbody></table>'
 }
-const scores=(row,w)=>outputs.map((_,j)=>row[0]*w[0][j]+row[1]*w[1][j])
+const scores=(row,w)=>outputs.map((_,j)=>row.reduce((sum,v,k)=>sum+v*w[k][j],0))
 const buttons=id=>Array.from($(id).querySelectorAll('button'))
 function select(i){
  buttons('tokens').forEach((b,k)=>b.setAttribute('aria-pressed',b.textContent===inputs[i]))
  $('e').innerHTML=table(inputs.map((x,k)=>k+' · '+x),components,E,'ID · invoer',i)
- $('w').innerHTML=table(components,outputs.map(x=>'volgend '+x),W,'')
+ $('w').innerHTML=table(components,outputs.map(x=>'volgend '+x),W,'Component')
  $('w').className='w'
  const s=scores(E[i],W), best=s[0]>s[1]?0:1
- $('math').innerHTML='<p>Na <b>'+inputs[i]+'</b> gebruik je voor beide scores dezelfde rij. Links in elk product staat het getal uit E, rechts het gewicht uit W.</p>'+
- outputs.map((x,j)=>'<div class="eq '+(j?'right':'left')+'"><strong>Volgend '+x+'</strong><code>'+
- E[i].map((v,k)=>'<span class="pair"><span class="blue">'+fmt(v)+'</span> × '+(W[k][j]<0?'(−1,00)':'1,00')+'</span>').join(' + ')+' = '+signed(s[j],2)+'</code>'+(j===best?'<b>→ voorspel '+x+'</b>':'')+'</div>').join('')
+ $('math').innerHTML='<p>Gebruik de blauwe rij van <b>'+inputs[i]+'</b> twee keer. Vermenigvuldig elk getal met het gewicht uit dezelfde component van W.</p>'+
+ outputs.map((x,j)=>'<div class="eq '+(j?'right':'left')+'"><strong>Volgend '+x+'</strong>'+
+ E[i].map((v,k)=>'<div class="pair"><small>'+components[k]+'</small><code><span class="blue">'+fmt(v)+'</span> × '+(W[k][j]<0?'('+fmt(W[k][j])+')':fmt(W[k][j]))+'</code><code>'+signed(v*W[k][j],2)+'</code></div>').join('')+
+ '<div><small>Som</small><code>'+signed(s[j],2)+'</code>'+(j===best?'<b>→ voorspel '+x+'</b>':'')+'</div></div>').join('')
 }
 buttons('tokens').forEach((b,i)=>b.onclick=()=>select(i===0?2:i-1))
 select(2)
 let round=0,mode=0
-const zeros=n=>Array.from({length:n},()=>[0,0])
+const zeros=matrix=>matrix.map(row=>row.map(()=>0))
 function render(){
- let e=zeros(3),w=mode?W:zeros(2),oldE=e,oldW=w,rows,loss
+ let e=zeros(E),w=mode?W:zeros(W),oldE=e,oldW=w,rows,loss
  for(let t=0;t<=round;t++){
-  const de=zeros(3),dw=zeros(2)
+  const de=zeros(E),dw=zeros(W)
   loss=0
   rows=e.map((row,i)=>{
    const s=scores(row,w),p=s.map(v=>Math.exp(v)/(Math.exp(s[0])+Math.exp(s[1])))
    loss-=Math.log(p[target[i]])
-   for(let j=0;j<2;j++)for(let k=0;k<2;k++){
+   for(let j=0;j<outputs.length;j++)for(let k=0;k<components.length;k++){
     const error=p[j]-Number(j===target[i])
     de[i][k]+=error*w[k][j]
     dw[k][j]+=error*row[k]
@@ -99,7 +108,7 @@ function render(){
  }
  buttons('modes').forEach((b,k)=>b.setAttribute('aria-pressed',mode===k))
  $('prev').disabled=!round;$('next').disabled=round===20;$('round').textContent='Ronde '+round+' / 20'
- $('results').innerHTML='<p>'+(mode===0?'Beide matrices blijven nul. De gradiënt van E hangt af van W en die van W hangt af van E. Beide gradiënten zijn dus nul, ook al is de loss positief.':round===0?'W begint met de vier handgekozen gewichten van boven. Zo kan E bij de eerste stap al veranderen.':round===1?'Alleen E is veranderd. De drie gewenste vervolgen hebben nu de hoogste score.':'Beide matrices veranderen. De kans op het gewenste vervolg neemt verder toe.')+'</p>'+
+ $('results').innerHTML='<p>'+(mode===0?'Beide matrices blijven nul. De gradiënt van E hangt af van W en die van W hangt af van E. Beide gradiënten zijn dus nul, ook al is de loss positief.':round===0?'W begint met de acht handgekozen gewichten van boven. Zo kan E bij de eerste stap al veranderen.':round===1?'Alleen E is veranderd. De drie gewenste vervolgen hebben nu de hoogste score.':'Beide matrices veranderen. De kans op het gewenste vervolg neemt verder toe.')+'</p>'+
  '<div class="grid"><div><b class="blue">E · invoer</b>'+table(inputs,components,e,'',-1,oldE)+'</div><div><b class="green">W · uitvoer</b>'+table(components,outputs,w,'',-1,oldW)+'</div></div>'+
  '<p class="orange">Δ geeft de verandering sinds de vorige ronde aan.</p><b>Totale loss　'+fmt(loss,4)+'</b>'+
  table(inputs.map((x,i)=>x+' → '+outputs[target[i]]),['Score tik','Score tak','Kans op doel'],rows,'Trainingspaar')+
