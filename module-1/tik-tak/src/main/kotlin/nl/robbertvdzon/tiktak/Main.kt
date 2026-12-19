@@ -67,6 +67,70 @@ private fun generate(startId: Int, newTokenCount: Int): IntArray {
 private fun loss(probabilities: DoubleArray, targetId: Int): Double =
     -ln(probabilities[targetId])
 
+// Gemiddelde loss over de paren, met de gewichten die nu in E en W staan.
+private fun averageLoss(pairs: List<Pair<Int, Int>>): Double =
+    pairs.map { (inputId, targetId) -> loss(softmax(forward(inputId)), targetId) }.average()
+
+// Schat hoe snel de loss verandert als je alleen deze ene cel verandert.
+private fun slope(
+    matrix: Array<DoubleArray>,
+    row: Int,
+    column: Int,
+    pairs: List<Pair<Int, Int>>,
+): Double {
+    val h = 0.00001
+    val original = matrix[row][column]
+
+    matrix[row][column] = original + h
+    val lossPlus = averageLoss(pairs)
+
+    matrix[row][column] = original - h
+    val lossMin = averageLoss(pairs)
+
+    // Zet de cel terug, zodat de volgende proef met dezelfde waarden begint.
+    matrix[row][column] = original
+
+    return (lossPlus - lossMin) / (2 * h)
+}
+
+// Een helling per cel, op dezelfde rij en kolom als het gewicht.
+private fun slopes(matrix: Array<DoubleArray>, pairs: List<Pair<Int, Int>>): Array<DoubleArray> =
+    Array(matrix.size) { row ->
+        DoubleArray(matrix[row].size) { column -> slope(matrix, row, column, pairs) }
+    }
+
+// Past iedere cel aan tegen de helling in.
+private fun update(matrix: Array<DoubleArray>, slopes: Array<DoubleArray>, learningRate: Double) {
+    matrix.forEachIndexed { row, weights ->
+        weights.indices.forEach { column ->
+            weights[column] -= learningRate * slopes[row][column]
+        }
+    }
+}
+
+private fun printSlopes(name: String, slopes: Array<DoubleArray>) {
+    slopes.forEachIndexed { row, values ->
+        values.forEachIndexed { column, value ->
+            println("Helling $name[$row][$column]: $value")
+        }
+    }
+}
+
+// Eén trainingsstap: eerst alle acht hellingen meten, daarna pas bijstellen.
+private fun trainingStep(pairs: List<Pair<Int, Int>>) {
+    println("Loss voor de update: ${averageLoss(pairs)}")
+
+    val embeddingSlopes = slopes(embeddingWeights, pairs)
+    val outputSlopes = slopes(outputWeights, pairs)
+    printSlopes("E", embeddingSlopes)
+    printSlopes("W", outputSlopes)
+
+    update(embeddingWeights, embeddingSlopes, learningRate = 0.1)
+    update(outputWeights, outputSlopes, learningRate = 0.1)
+
+    println("Loss na de update: ${averageLoss(pairs)}")
+}
+
 fun main() {
     val tokenIds = tokenize("tik tak tik")
     val pairs = trainingPairs(tokenIds)
@@ -84,7 +148,7 @@ fun main() {
     println("Gegenereerd na tik: ${generate(startId = 0, newTokenCount = 4).contentToString()}")
 
     // Stap 3: gemiddelde loss, vergeleken met altijd 50/50.
-    val modelLoss = pairs.map { (inputId, targetId) -> loss(softmax(forward(inputId)), targetId) }.average()
+    val modelLoss = averageLoss(pairs)
     val baselineLoss = pairs.map { (_, targetId) -> loss(doubleArrayOf(0.5, 0.5), targetId) }.average()
     println("Gemiddelde loss Tik-Tak: $modelLoss")
     println("Gemiddelde loss 50/50: $baselineLoss")
@@ -96,4 +160,7 @@ fun main() {
                 "loss ${loss(probabilities, targetId = 1)}"
         )
     }
+
+    // K3p: als laatste, want deze stap verandert de gewichten.
+    trainingStep(pairs)
 }
