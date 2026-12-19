@@ -31,6 +31,13 @@ class ModelFactoryService : ModelFactory {
         )
     }
 
+    override fun network(
+        hiddenWeights: Matrix,
+        hiddenBiases: DoubleArray,
+        outputWeights: Matrix,
+        outputBiases: DoubleArray,
+    ): TrainableNetwork = NetworkModelService(hiddenWeights, hiddenBiases, outputWeights, outputBiases)
+
     private fun randomMatrix(rows: Int, columns: Int, random: Random): Matrix =
         Array(rows) { DoubleArray(columns) { random.nextDouble(-0.1, 0.1) } }
 }

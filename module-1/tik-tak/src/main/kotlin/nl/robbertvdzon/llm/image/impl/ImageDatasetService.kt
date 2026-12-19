@@ -14,8 +14,12 @@ class ImageDatasetService(
 
     // De tekeningen zijn al verdeeld; alleen de trainingsset krijgt varianten.
     override fun build(config: ImageTaskConfig): ImageDataset {
-        val variants = generator.variants(config.drawings, config.variantsPerDrawing, config.seed)
-        val again = generator.variants(config.drawings, config.variantsPerDrawing, config.seed)
+        val variants = generator.variants(
+            config.drawings, config.variantsPerDrawing, config.maxChangedPixels, config.seed,
+        )
+        val again = generator.variants(
+            config.drawings, config.variantsPerDrawing, config.maxChangedPixels, config.seed,
+        )
         check(variants == again) { "Dezelfde seed geeft andere varianten" }
 
         val dataset = ImageDataset(

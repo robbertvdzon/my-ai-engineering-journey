@@ -1,0 +1,32 @@
+package nl.robbertvdzon.llm.dashboard
+
+// Een model met zijn training, dat gestart, gepauzeerd en bekeken kan worden.
+interface TrainingSession {
+    fun state(): SessionState
+
+    // Nieuw model met deze instellingen, en trainen.
+    fun start(settings: RunSettings)
+
+    // Stopt na de lopende epoch.
+    fun pause()
+
+    // Traint door met dezelfde gewichten.
+    fun resume()
+
+    // Nieuw model, lege grafieken.
+    fun reset(settings: RunSettings)
+
+    // Tien kansen voor een raster van pixels.
+    fun predict(pixels: DoubleArray): DoubleArray
+
+    // De invoergewichten van een verborgen neuron, in dezelfde volgorde als de pixels.
+    fun inputWeights(neuron: Int): DoubleArray
+
+    // De grootste gewichtswaarde van alle neuronen, voor een gelijke kleurschaal.
+    fun largestInputWeight(): Double
+
+    // Beide geven een melding met het resultaat van de controle terug.
+    fun save(): String
+
+    fun load(): String
+}

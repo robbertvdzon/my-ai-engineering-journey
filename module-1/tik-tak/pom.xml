@@ -14,6 +14,8 @@
     <properties>
         <kotlin.version>2.2.21</kotlin.version>
         <kotlin.compiler.jvmTarget>21</kotlin.compiler.jvmTarget>
+        <!-- Ander startpunt: -Dmain.class=nl.robbertvdzon.llm.DashboardMainKt -->
+        <main.class>nl.robbertvdzon.llm.MainKt</main.class>
     </properties>
 
     <dependencies>
@@ -38,7 +40,7 @@
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.6.3</version>
                 <configuration>
-                    <mainClass>nl.robbertvdzon.llm.MainKt</mainClass>
+                    <mainClass>${main.class}</mainClass>
                 </configuration>
             </plugin>
         </plugins>

@@ -13,14 +13,19 @@ class NetworkTrainingService : NetworkTraining {
         examples: List<VectorExample>,
         epochs: Int,
         learningRate: Double,
+        batchSize: Int,
     ) {
+        val batches = examples.chunked(batchSize)
+
         repeat(epochs) {
-            // Eerst alle hellingen berekenen, pas daarna alles in een keer aanpassen.
-            val slopes = calculateSlopes(model, examples)
-            adjust(model.hiddenWeights, slopes.hiddenWeights, learningRate)
-            adjust(model.hiddenBiases, slopes.hiddenBiases, learningRate)
-            adjust(model.outputWeights, slopes.outputWeights, learningRate)
-            adjust(model.outputBiases, slopes.outputBiases, learningRate)
+            for (batch in batches) {
+                // Eerst alle hellingen berekenen, pas daarna alles in een keer aanpassen.
+                val slopes = calculateSlopes(model, batch)
+                adjust(model.hiddenWeights, slopes.hiddenWeights, learningRate)
+                adjust(model.hiddenBiases, slopes.hiddenBiases, learningRate)
+                adjust(model.outputWeights, slopes.outputWeights, learningRate)
+                adjust(model.outputBiases, slopes.outputBiases, learningRate)
+            }
         }
     }
 

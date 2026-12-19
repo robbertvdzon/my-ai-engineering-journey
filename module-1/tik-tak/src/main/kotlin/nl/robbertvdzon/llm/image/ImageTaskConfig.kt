@@ -12,6 +12,7 @@ data class ImageTaskConfig(
     val validationDrawings: List<Drawing>, // los getekend, om instellingen te kiezen
     val testDrawings: List<Drawing>,       // los getekend, voor de eindmeting
     val variantsPerDrawing: Int,           // alleen voor de trainingstekeningen
+    val maxChangedPixels: Int,             // een variant verschilt 1 tot en met zoveel pixels
     val seed: Int,                         // zelfde seed, zelfde varianten
     val hiddenCount: Int,                  // verborgen neuronen in het model
     val classCount: Int,                   // aantal mogelijke antwoorden

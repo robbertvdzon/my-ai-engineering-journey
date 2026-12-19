@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cijferherkenning</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 20px; background: #f6f6f4; color: #1d1d1b; }
+  h1 { font-size: 20px; margin: 0 0 16px; }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+  section { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 16px; }
+  button { padding: 6px 14px; margin: 0 6px 6px 0; cursor: pointer; }
+  button:disabled { cursor: default; }
+  .grid { display: grid; grid-template-columns: repeat(5, 34px); gap: 3px; }
+  .grid div { width: 34px; height: 34px; border: 1px solid #bbb; border-radius: 3px; }
+  #drawing div { cursor: pointer; }
+  #drawing div.on { background: #1d1d1b; }
+  .row { display: flex; gap: 20px; align-items: flex-start; }
+  .bars { flex: 1; font-size: 13px; }
+  .bar { display: grid; grid-template-columns: 12px 1fr 52px; gap: 8px; align-items: center; margin-bottom: 4px; }
+  .track { background: #eee; border-radius: 3px; height: 12px; }
+  .fill { background: #888; height: 12px; border-radius: 3px; }
+  .best { font-weight: 700; }
+  .best .fill { background: #2a6fdb; }
+  label { display: grid; grid-template-columns: 1fr 90px; font-size: 13px; margin-bottom: 6px; align-items: center; }
+  .note { font-size: 12px; color: #666; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-size: 11px; fill: #666; }
+  .legend { font-size: 12px; margin-bottom: 6px; }
+  .legend span { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin: 0 4px 0 10px; }
+  #message { font-size: 13px; min-height: 18px; }
+  .error { color: #b3261e; }
+</style>
+</head>
+<body>
+<h1>Cijferherkenning · lokaal dashboard</h1>
+<div class="cards">
+
+  <section>
+    <h2>Teken een cijfer</h2>
+    <div class="row">
+      <div>
+        <div class="grid" id="drawing"></div>
+        <p><button id="clear">Leegmaken</button></p>
+      </div>
+      <div class="bars">
+        <p>Voorspelling: <b id="predicted">–</b></p>
+        <div id="bars"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Trainen</h2>
+    <label>Leertempo <input id="learningRate" type="number" step="0.01" min="0.001" max="10"></label>
+    <label>Batchgrootte <input id="batchSize" type="number" min="1" max="1000"></label>
+    <label>Aantal epochs <input id="epochs" type="number" min="1" max="5000"></label>
+    <label>Verborgen neuronen <input id="hiddenCount" type="number" min="1" max="64"></label>
+    <label>Ruis: varianten per cijfer <input id="variantsPerDrawing" type="number" min="0" max="10"></label>
+    <label>Ruis: pixels per variant (max) <input id="maxChangedPixels" type="number" min="1" max="5"></label>
+    <p>
+      <button id="start">Start</button>
+      <button id="pause">Pauze</button>
+      <button id="resume">Verder</button>
+      <button id="reset">Reset</button>
+    </p>
+    <p>Status: <b id="status">–</b> · epochs: <b id="epoch">0</b></p>
+    <p>
+      <button id="save">Model opslaan</button>
+      <button id="load">Model laden</button>
+    </p>
+    <p id="message"></p>
+  </section>
+
+  <section>
+    <h2>Loss</h2>
+    <div class="legend"><span style="background:#2a6fdb"></span>training<span style="background:#d9730d"></span>validatie</div>
+    <svg id="lossChart" viewBox="0 0 400 200"></svg>
+    <h2 style="margin-top:16px">Accuracy</h2>
+    <svg id="accuracyChart" viewBox="0 0 400 200"></svg>
+    <p class="note" id="latest"></p>
+  </section>
+
+  <section>
+    <h2>Gewichten van een verborgen neuron</h2>
+    <p><select id="neuron"></select></p>
+    <div class="grid" id="weights"></div>
+    <p class="note">Oranje duwt de som omhoog, blauw omlaag, wit doet weinig.
+      Zelfde kleurschaal voor alle neuronen: volle kleur = <span id="largest">–</span>.
+      Wijs een vakje aan voor de waarde.</p>
+  </section>
+</div>
+
+<script>
+const SETTINGS = ['learningRate', 'batchSize', 'epochs', 'hiddenCount', 'variantsPerDrawing', 'maxChangedPixels'];
+const $ = id => document.getElementById(id);
+const pixels = Array(35).fill(0);
+let settingsShown = false;
+
+async function call(path, body) {
+  const response = await fetch(path, body === undefined ? {} : { method: 'POST', body: new URLSearchParams(body) });
+  const result = await response.json();
+  if (result.error) throw new Error(result.error);
+  return result;
+}
+
+function showMessage(text, isError) {
+  $('message').textContent = text;
+  $('message').className = isError ? 'error' : '';
+}
+
+const chosenSettings = () => Object.fromEntries(SETTINGS.map(id => [id, $(id).value]));
+
+async function predict() {
+  const { probabilities } = await call('/predict?pixels=' + pixels.join(','));
+  const best = probabilities.indexOf(Math.max(...probabilities));
+  $('predicted').textContent = pixels.some(p => p) ? best : '– (leeg raster)';
+  $('bars').innerHTML = probabilities.map((chance, digit) =>
+    `<div class="bar ${digit === best ? 'best' : ''}"><span>${digit}</span>
+       <div class="track"><div class="fill" style="width:${chance * 100}%"></div></div>
+       <span>${(chance * 100).toFixed(1)}%</span></div>`).join('');
+}
+
+async function showWeights() {
+  const { weights, largest } = await call('/weights?neuron=' + $('neuron').value);
+  $('largest').textContent = '±' + largest.toFixed(2);
+  $('weights').innerHTML = weights.map(weight => {
+    const strength = largest ? Math.min(Math.abs(weight) / largest, 1) : 0;
+    const color = weight >= 0 ? '217,115,13' : '42,111,219';
+    return `<div style="background:rgba(${color},${strength})" title="${weight.toFixed(3)}"></div>`;
+  }).join('');
+}
+
+// Twee lijnen: training en validatie.
+function chart(svg, measurements, training, validation, top, format) {
+  const last = Math.max(1, measurements[measurements.length - 1].epoch);
+  const first = measurements[0].epoch;
+  const x = epoch => 40 + (last === first ? 0 : (epoch - first) / (last - first) * 350);
+  const y = value => 175 - Math.min(value / top, 1) * 165;
+  const line = (value, color) => {
+    const points = measurements.filter(m => value(m) !== null).map(m => `${x(m.epoch)},${y(value(m))}`);
+    const dot = points.length === 1 ? `<circle cx="${points[0].split(',')[0]}" cy="${points[0].split(',')[1]}" r="3" fill="${color}"/>` : '';
+    return `<polyline fill="none" stroke="${color}" stroke-width="2" points="${points.join(' ')}"/>${dot}`;
+  };
+  svg.innerHTML = [0, 0.5, 1].map(part =>
+      `<line x1="40" x2="390" y1="${y(part * top)}" y2="${y(part * top)}" stroke="#eee"/>
+       <text x="34" y="${y(part * top) + 4}" text-anchor="end">${format(part * top)}</text>`).join('')
+    + `<text x="40" y="192">epoch ${first}</text><text x="390" y="192" text-anchor="end">${last}</text>`
+    + line(training, '#2a6fdb') + line(validation, '#d9730d');
+}
+
+function show(state) {
+  if (!settingsShown) {
+    SETTINGS.forEach(id => $(id).value = state.settings[id]);
+    settingsShown = true;
+  }
+  $('status').textContent = state.statusText;
+  $('epoch').textContent = state.epoch;
+  $('pause').disabled = state.status !== 'RUNNING';
+  $('resume').disabled = state.status !== 'PAUSED';
+
+  if ($('neuron').options.length !== state.settings.hiddenCount) {
+    $('neuron').innerHTML = [...Array(state.settings.hiddenCount).keys()]
+      .map(i => `<option value="${i}">neuron ${i}</option>`).join('');
+  }
+
+  const m = state.measurements;
+  const losses = m.flatMap(p => [p.trainingLoss, p.validationLoss]).filter(v => v !== null);
+  chart($('lossChart'), m, p => p.trainingLoss, p => p.validationLoss, Math.max(...losses, 0.1), v => v.toFixed(1));
+  chart($('accuracyChart'), m, p => p.trainingCorrect / p.trainingTotal, p => p.validationCorrect / p.validationTotal,
+        1, v => Math.round(v * 100) + '%');
+  const now = m[m.length - 1];
+  $('latest').textContent =
+    `Training: loss ${now.trainingLoss?.toFixed(4)}, ${now.trainingCorrect}/${now.trainingTotal} goed. ` +
+    `Validatie: loss ${now.validationLoss?.toFixed(4)}, ${now.validationCorrect}/${now.validationTotal} goed.`;
+}
+
+async function refresh(state) {
+  show(state ?? await call('/state'));
+  await predict();
+  await showWeights();
+}
+
+// Terwijl er getraind wordt, ververst de pagina zichzelf.
+async function poll() {
+  try {
+    const state = await call('/state');
+    const changed = state.epoch !== Number($('epoch').textContent) || state.statusText !== $('status').textContent;
+    if (changed) await refresh(state);
+  } catch (error) {
+    showMessage('Geen verbinding met het dashboard: ' + error.message, true);
+  }
+  setTimeout(poll, 300);
+}
+
+async function action(path, body) {
+  try {
+    const result = await call(path, body);
+    showMessage(result.message ?? '', false);
+    if (path === '/load') settingsShown = false;
+    await refresh(result.message ? undefined : result);
+  } catch (error) {
+    showMessage(error.message, true);
+  }
+}
+
+for (let i = 0; i < 35; i++) {
+  const cell = document.createElement('div');
+  cell.setAttribute('role', 'button');
+  cell.setAttribute('aria-label', `pixel rij ${Math.floor(i / 5)} kolom ${i % 5}`);
+  cell.onclick = () => {
+    pixels[i] = 1 - pixels[i];
+    cell.classList.toggle('on');
+    predict();
+  };
+  $('drawing').appendChild(cell);
+}
+
+$('clear').onclick = () => {
+  pixels.fill(0);
+  [...$('drawing').children].forEach(cell => cell.classList.remove('on'));
+  predict();
+};
+$('neuron').onchange = showWeights;
+$('start').onclick = () => action('/start', chosenSettings());
+$('reset').onclick = () => action('/reset', chosenSettings());
+$('pause').onclick = () => action('/pause', {});
+$('resume').onclick = () => action('/resume', {});
+$('save').onclick = () => action('/save', {});
+$('load').onclick = () => action('/load', {});
+
+refresh().then(poll);
+</script>
+</body>
+</html>
