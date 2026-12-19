@@ -48,7 +48,7 @@ article{padding:14px 20px}article th,article td{padding:4px}article table{margin
 <small>Handgekozen voorbeeldgewichten　·　start → tik　·　tik → tak　·　tak → tik</small></section>
 <section id="train"><h2 class="orange">Leren · Wat verandert er na één ronde?</h2>
 <p>Hier beginnen we opnieuw. Elke ronde voorspelt het model alle drie de paren. Daarna werkt het E en W tegelijk bij. Kies een beginstand en stap door de rondes.</p>
-<div class="controls" id="modes"><button>E en W op nul</button><button>Alleen E op nul</button></div>
+<div class="controls" id="modes"><button data-mode="learn">Trainen · Alleen E op nul</button><button data-mode="zero">Vergelijken · E en W blijven nul</button></div>
 <div class="controls"><button id="prev">← Terug</button><b id="round"></b><button id="next">Volgende ronde →</button><button id="reset">Opnieuw</button></div>
 <div id="results" aria-live="polite"></div>
 <details><summary>Hoe bereken je de eerste stap met alleen E op nul?</summary>
@@ -85,10 +85,10 @@ function select(i){
 }
 buttons('tokens').forEach((b,i)=>b.onclick=()=>select(i===0?2:i-1))
 select(2)
-let round=0,mode=0
+let round=0,mode='learn'
 const zeros=matrix=>matrix.map(row=>row.map(()=>0))
 function render(){
- let e=zeros(E),w=mode?W:zeros(W),oldE=e,oldW=w,rows,loss
+ let e=zeros(E),w=mode==='learn'?W:zeros(W),oldE=e,oldW=w,rows,loss
  for(let t=0;t<=round;t++){
   const de=zeros(E),dw=zeros(W)
   loss=0
@@ -106,14 +106,14 @@ function render(){
   const update=(a,d)=>a.map((row,i)=>row.map((v,k)=>v-.5*d[i][k]))
   oldE=e;oldW=w;e=update(e,de);w=update(w,dw)
  }
- buttons('modes').forEach((b,k)=>b.setAttribute('aria-pressed',mode===k))
+ buttons('modes').forEach(b=>b.setAttribute('aria-pressed',mode===b.dataset.mode))
  $('prev').disabled=!round;$('next').disabled=round===20;$('round').textContent='Ronde '+round+' / 20'
- $('results').innerHTML='<p>'+(mode===0?'Beide matrices blijven nul. De gradiënt van E hangt af van W en die van W hangt af van E. Beide gradiënten zijn dus nul, ook al is de loss positief.':round===0?'W begint met de acht handgekozen gewichten van boven. Zo kan E bij de eerste stap al veranderen.':round===1?'Alleen E is veranderd. De drie gewenste vervolgen hebben nu de hoogste score.':'Beide matrices veranderen. De kans op het gewenste vervolg neemt verder toe.')+'</p>'+
+ $('results').innerHTML='<p>'+(mode==='zero'?'Kies ‘Trainen’ om de gewichten te zien veranderen. In deze vergelijking blijven beide matrices nul. De gradiënt van E hangt af van W en die van W hangt af van E. Beide gradiënten zijn dus nul, ook al is de loss positief.':round===0?'W begint met de acht handgekozen gewichten van boven. Klik op ‘Volgende ronde’. Eerst verandert E. Vanaf ronde 2 verandert ook W.':round===1?'Alleen E is veranderd. De drie gewenste vervolgen hebben nu de hoogste score.':'Beide matrices veranderen. De kans op het gewenste vervolg neemt verder toe.')+'</p>'+
  '<div class="grid"><div><b class="blue">E · invoer</b>'+table(inputs,components,e,'',-1,oldE)+'</div><div><b class="green">W · uitvoer</b>'+table(components,outputs,w,'',-1,oldW)+'</div></div>'+
  '<p class="orange">Δ geeft de verandering sinds de vorige ronde aan.</p><b>Totale loss　'+fmt(loss,4)+'</b>'+
  table(inputs.map((x,i)=>x+' → '+outputs[target[i]]),['Score tik','Score tak','Kans op doel'],rows,'Trainingspaar')+
  '<p>Bij gelijke scores heeft het model geen voorkeur. De kans op elk vervolg is dan 50%.</p>'
 }
-buttons('modes').forEach((b,i)=>b.onclick=()=>{mode=i;round=0;render()})
+buttons('modes').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;round=0;render()})
 $('prev').onclick=()=>{round--;render()};$('next').onclick=()=>{round++;render()};$('reset').onclick=()=>{round=0;render()};render()
 </script></html>
