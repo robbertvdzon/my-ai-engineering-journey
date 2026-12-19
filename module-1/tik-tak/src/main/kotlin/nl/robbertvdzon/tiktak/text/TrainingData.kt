@@ -1,7 +1,6 @@
-package nl.robbertvdzon.tiktak
+package nl.robbertvdzon.tiktak.text
 
-// Een trainingsvoorbeeld: bij deze invoer hoort dit antwoord.
-data class Example(val inputId: Int, val targetId: Int)
+import nl.robbertvdzon.tiktak.Example
 
 // De woorden en de voorbeelden waarop getraind wordt.
 interface TrainingData {

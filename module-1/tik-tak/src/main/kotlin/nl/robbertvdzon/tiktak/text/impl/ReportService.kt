@@ -1,9 +1,9 @@
-package nl.robbertvdzon.tiktak.impl
+package nl.robbertvdzon.tiktak.text.impl
 
 import nl.robbertvdzon.tiktak.Example
-import nl.robbertvdzon.tiktak.Model
-import nl.robbertvdzon.tiktak.Report
-import nl.robbertvdzon.tiktak.TrainingData
+import nl.robbertvdzon.tiktak.model.Model
+import nl.robbertvdzon.tiktak.text.Report
+import nl.robbertvdzon.tiktak.text.TrainingData
 
 class ReportService(private val data: TrainingData) : Report {
 

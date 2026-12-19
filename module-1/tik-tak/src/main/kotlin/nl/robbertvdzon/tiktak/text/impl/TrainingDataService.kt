@@ -1,8 +1,8 @@
-package nl.robbertvdzon.tiktak.impl
+package nl.robbertvdzon.tiktak.text.impl
 
 import nl.robbertvdzon.tiktak.Example
-import nl.robbertvdzon.tiktak.TrainingData
-import nl.robbertvdzon.tiktak.TrainingRow
+import nl.robbertvdzon.tiktak.text.TrainingData
+import nl.robbertvdzon.tiktak.text.TrainingRow
 
 // Zet regels met woorden om naar voorbeelden met ID's.
 // Iedere combinatie van invoerwoorden krijgt een eigen invoer-ID.

@@ -1,4 +1,6 @@
-package nl.robbertvdzon.tiktak
+package nl.robbertvdzon.tiktak.model
+
+import nl.robbertvdzon.tiktak.Example
 
 // Een tabel met getallen: matrix[rij][kolom].
 typealias Matrix = Array<DoubleArray>

@@ -1,14 +1,12 @@
-package nl.robbertvdzon.tiktak.impl
+package nl.robbertvdzon.tiktak.model.impl
 
-import nl.robbertvdzon.tiktak.Example
-import nl.robbertvdzon.tiktak.Matrix
-import nl.robbertvdzon.tiktak.ModelConfig
-import nl.robbertvdzon.tiktak.TrainableModel
 import kotlin.math.exp
 import kotlin.math.ln
-import kotlin.random.Random
+import nl.robbertvdzon.tiktak.Example
+import nl.robbertvdzon.tiktak.model.Matrix
+import nl.robbertvdzon.tiktak.model.TrainableModel
 
-class ModelService private constructor(
+class ModelService constructor(
     override val embedding: Matrix,
     override val output: Matrix,
 ) : TrainableModel {
@@ -50,18 +48,4 @@ class ModelService private constructor(
     // Hoe minder kans op het juiste antwoord, hoe hoger de straf.
     private fun loss(probabilities: DoubleArray, targetId: Int): Double =
         -ln(probabilities[targetId])
-
-    companion object {
-        // Een nieuw model met kleine willekeurige gewichten tussen -0,1 en +0,1.
-        fun random(config: ModelConfig, seed: Int): ModelService {
-            val random = Random(seed)
-            fun randomMatrix(rows: Int, columns: Int): Matrix =
-                Array(rows) { DoubleArray(columns) { random.nextDouble(-0.1, 0.1) } }
-
-            return ModelService(
-                embedding = randomMatrix(config.inputCount, config.embeddingWidth),
-                output = randomMatrix(config.embeddingWidth, config.outputCount),
-            )
-        }
-    }
 }

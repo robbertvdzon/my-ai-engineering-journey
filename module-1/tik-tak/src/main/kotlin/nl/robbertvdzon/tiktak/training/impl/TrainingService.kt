@@ -1,9 +1,9 @@
-package nl.robbertvdzon.tiktak.impl
+package nl.robbertvdzon.tiktak.training.impl
 
 import nl.robbertvdzon.tiktak.Example
-import nl.robbertvdzon.tiktak.Matrix
-import nl.robbertvdzon.tiktak.TrainableModel
-import nl.robbertvdzon.tiktak.Training
+import nl.robbertvdzon.tiktak.model.Matrix
+import nl.robbertvdzon.tiktak.model.TrainableModel
+import nl.robbertvdzon.tiktak.training.Training
 
 class TrainingService(private val learningRate: Double = 0.1) : Training {
 

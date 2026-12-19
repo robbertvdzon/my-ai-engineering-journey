@@ -1,4 +1,4 @@
-package nl.robbertvdzon.tiktak
+package nl.robbertvdzon.tiktak.text
 
 // Alles wat specifiek is voor tik tak staat hier.
 val tikTakConfig = TextTaskConfig(

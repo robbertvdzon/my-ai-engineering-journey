@@ -1,4 +1,4 @@
-package nl.robbertvdzon.tiktak
+package nl.robbertvdzon.tiktak.text
 
 // Een regel trainingsdata: na deze woorden hoort dit woord te komen.
 data class TrainingRow(val inputs: List<String>, val expected: String)
