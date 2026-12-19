@@ -1,6 +1,5 @@
 package nl.robbertvdzon.tiktak
 
-import java.io.File
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.random.Random
@@ -20,7 +19,6 @@ data class ModelConfig(
 //   output    (W): embeddingWidth rijen x outputCount kolommen
 class Model(val embedding: Matrix, val output: Matrix) {
 
-    val inputCount = embedding.size
     private val outputCount = output.first().size
 
     // Een score per mogelijk antwoord: de rij van E bij deze invoer, maal W.
@@ -47,18 +45,6 @@ class Model(val embedding: Matrix, val output: Matrix) {
     fun averageLoss(examples: List<Example>): Double =
         examples.map { loss(probabilities(it.inputId), it.targetId) }.average()
 
-    // Gebruikt iedere voorspelling als invoer voor de volgende. Alleen voor een token context.
-    fun generate(startId: Int, count: Int): List<Int> =
-        generateSequence(predict(startId)) { predict(it) }.take(count).toList()
-
-    // Opslaan als tekst: een regel per rij, een lege regel tussen E en W.
-    fun save(file: File) {
-        fun toText(matrix: Matrix) = matrix.joinToString("\n") { row -> row.joinToString(",") }
-
-        file.parentFile.mkdirs()
-        file.writeText(toText(embedding) + "\n\n" + toText(output))
-    }
-
     companion object {
         // Een nieuw model met kleine willekeurige gewichten tussen -0,1 en +0,1.
         fun random(config: ModelConfig, seed: Int): Model {
@@ -70,16 +56,6 @@ class Model(val embedding: Matrix, val output: Matrix) {
                 embedding = randomMatrix(config.inputCount, config.embeddingWidth),
                 output = randomMatrix(config.embeddingWidth, config.outputCount),
             )
-        }
-
-        fun load(file: File): Model {
-            fun toMatrix(text: String): Matrix =
-                text.lines()
-                    .map { line -> line.split(",").map(String::toDouble).toDoubleArray() }
-                    .toTypedArray()
-
-            val (embedding, output) = file.readText().split("\n\n")
-            return Model(toMatrix(embedding), toMatrix(output))
         }
     }
 }

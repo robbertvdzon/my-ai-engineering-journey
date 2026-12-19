@@ -14,15 +14,6 @@ fun tokenize(text: String): List<Int> =
         id
     }
 
-// Een token context: ieder token voorspelt het token erna.
-fun nextTokenExamples(tokens: List<Int>): List<Example> =
-    tokens.zipWithNext { current, next -> Example(current, next) }
-
-// Een token context, met dezelfde doelen als twoTokenExamples:
-// van ieder drietal voorspelt het tweede token het derde.
-fun secondTokenExamples(tokens: List<Int>): List<Example> =
-    tokens.windowed(3).map { (_, second, third) -> Example(second, third) }
-
 // Twee tokens context: van ieder drietal voorspellen de eerste twee samen het derde.
 fun twoTokenExamples(tokens: List<Int>): List<Example> =
     tokens.windowed(3).map { (first, second, third) -> Example(pairId(first, second), third) }
