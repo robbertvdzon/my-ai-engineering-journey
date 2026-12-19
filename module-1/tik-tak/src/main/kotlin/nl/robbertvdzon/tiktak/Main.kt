@@ -145,24 +145,19 @@ private fun update(matrix: Array<DoubleArray>, slopes: Array<DoubleArray>, learn
     }
 }
 
-private fun printSlopes(name: String, slopes: Array<DoubleArray>) {
-    slopes.forEachIndexed { row, values ->
-        values.forEachIndexed { column, value ->
-            println("Helling $name[$row][$column]: $value")
+// Print per cel beide waarden en hun verschil, en stopt bij een te groot verschil.
+private fun compareSlopes(name: String, k3: Array<DoubleArray>, k4: Array<DoubleArray>) {
+    for (row in k3.indices) {
+        for (column in k3[row].indices) {
+            val difference = abs(k3[row][column] - k4[row][column])
+            println("$name[$row][$column]: K3 ${k3[row][column]}, K4 ${k4[row][column]}, verschil $difference")
+            check(difference < 0.000001) { "Helling verschilt op $name[$row][$column]" }
         }
     }
 }
 
-// Stopt het programma als een cel meer dan een heel klein beetje verschilt.
-private fun checkSameSlopes(measured: Array<DoubleArray>, calculated: Array<DoubleArray>) {
-    for (row in measured.indices) {
-        for (column in measured[row].indices) {
-            check(abs(measured[row][column] - calculated[row][column]) < 1e-6) {
-                "Helling verschilt op [$row][$column]"
-            }
-        }
-    }
-}
+private fun copyOf(matrix: Array<DoubleArray>): Array<DoubleArray> =
+    Array(matrix.size) { row -> matrix[row].copyOf() }
 
 // Eén trainingsstap: eerst alle acht hellingen meten, daarna pas bijstellen.
 private fun trainingStep(pairs: List<Pair<Int, Int>>) {
@@ -170,17 +165,16 @@ private fun trainingStep(pairs: List<Pair<Int, Int>>) {
 
     val embeddingSlopes = slopes(embeddingWeights, pairs)
     val outputSlopes = slopes(outputWeights, pairs)
-    printSlopes("E", embeddingSlopes)
-    printSlopes("W", outputSlopes)
-
-    // K4: dezelfde hellingen, nu berekend in plaats van gemeten.
+    // K4: dezelfde hellingen, nu berekend. De gewichten mogen daarbij niet veranderen.
+    val embeddingBefore = copyOf(embeddingWeights)
+    val outputBefore = copyOf(outputWeights)
     val calculated = calculatedSlopes(pairs)
-    println("Berekend met het signaal:")
-    printSlopes("E", calculated.embedding)
-    printSlopes("W", calculated.output)
-    checkSameSlopes(embeddingSlopes, calculated.embedding)
-    checkSameSlopes(outputSlopes, calculated.output)
-    println("Gemeten en berekende hellingen komen overeen.")
+    check(embeddingWeights.contentDeepEquals(embeddingBefore)) { "K4 heeft E gewijzigd" }
+    check(outputWeights.contentDeepEquals(outputBefore)) { "K4 heeft W gewijzigd" }
+
+    compareSlopes("E", embeddingSlopes, calculated.embedding)
+    compareSlopes("W", outputSlopes, calculated.output)
+    println("Alle acht verschillen zijn kleiner dan 0,000001.")
 
     update(embeddingWeights, embeddingSlopes, learningRate = 0.1)
     update(outputWeights, outputSlopes, learningRate = 0.1)
