@@ -127,4 +127,82 @@ val digitConfig = ImageTaskConfig(
             ),
         ),
     ),
+    validationDrawings = listOf(
+        Drawing(
+            label = 1,
+            rows = listOf(
+                "..#..",
+                "..#..",
+                "..#..",
+                "..#..",
+                "..#..",
+                "..#..",
+                "..#..",
+            ),
+        ),
+        Drawing(
+            label = 4,
+            rows = listOf(
+                "#...#",
+                "#...#",
+                "#...#",
+                "#####",
+                "....#",
+                "....#",
+                "....#",
+            ),
+        ),
+        Drawing(
+            label = 7,
+            rows = listOf(
+                "#####",
+                "....#",
+                "...#.",
+                "..#..",
+                "..#..",
+                "..#..",
+                "..#..",
+            ),
+        ),
+    ),
+    testDrawings = listOf(
+        Drawing(
+            label = 1,
+            rows = listOf(
+                "..#..",
+                ".##..",
+                "#.#..",
+                "..#..",
+                "..#..",
+                "..#..",
+                "#####",
+            ),
+        ),
+        Drawing(
+            label = 4,
+            rows = listOf(
+                "...#.",
+                "..##.",
+                ".#.#.",
+                "#..#.",
+                "#####",
+                "...#.",
+                "..###",
+            ),
+        ),
+        Drawing(
+            label = 7,
+            rows = listOf(
+                "#####",
+                "#...#",
+                "...#.",
+                ".###.",
+                ".#...",
+                ".#...",
+                ".#...",
+            ),
+        ),
+    ),
+    variantsPerDrawing = 3,
+    seed = 42,
 )

@@ -16,4 +16,5 @@ fun main() {
 
     textTask.trainAndReport(tikTakConfig)
     imageTask.checkDrawings(digitConfig)
+    imageTask.prepareDataset(digitConfig)
 }

@@ -8,5 +8,9 @@ data class ImageTaskConfig(
     val title: String,
     val width: Int,
     val height: Int,
-    val drawings: List<Drawing>,
+    val drawings: List<Drawing>,           // originelen om op te trainen
+    val validationDrawings: List<Drawing>, // los getekend, om instellingen te kiezen
+    val testDrawings: List<Drawing>,       // los getekend, voor de eindmeting
+    val variantsPerDrawing: Int,           // alleen voor de trainingstekeningen
+    val seed: Int,                         // zelfde seed, zelfde varianten
 )

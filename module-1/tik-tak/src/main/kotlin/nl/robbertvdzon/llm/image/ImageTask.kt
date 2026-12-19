@@ -4,4 +4,7 @@ package nl.robbertvdzon.llm.image
 interface ImageTask {
     // C1: alleen de invoer controleren. Een model voor de tekeningen is er nog niet.
     fun checkDrawings(config: ImageTaskConfig)
+
+    // C2: maak de trainings-, validatie- en testset.
+    fun prepareDataset(config: ImageTaskConfig)
 }

@@ -4,8 +4,8 @@ import nl.robbertvdzon.llm.image.Drawing
 import nl.robbertvdzon.llm.image.ImageData
 import nl.robbertvdzon.llm.image.ImageExample
 
-private const val FILLED = '#'
-private const val EMPTY = '.'
+internal const val FILLED = '#'
+internal const val EMPTY = '.'
 
 class ImageDataService(private val width: Int, private val height: Int) : ImageData {
 
