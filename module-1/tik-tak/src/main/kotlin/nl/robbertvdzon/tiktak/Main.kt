@@ -99,6 +99,43 @@ private fun slopes(matrix: Array<DoubleArray>, pairs: List<Pair<Int, Int>>): Arr
         DoubleArray(matrix[row].size) { column -> slope(matrix, row, column, pairs) }
     }
 
+// Hellingen voor E en W, in dezelfde vorm als de matrices zelf.
+private class Slopes(val embedding: Array<DoubleArray>, val output: Array<DoubleArray>)
+
+// Een matrix vol nullen met dezelfde vorm als het voorbeeld.
+private fun zerosLike(matrix: Array<DoubleArray>): Array<DoubleArray> =
+    Array(matrix.size) { row -> DoubleArray(matrix[row].size) }
+
+// K4: bereken de hellingen rechtstreeks uit de voorspelling (backpropagation).
+// Het resultaat is het gemiddelde over alle paren, net als de loss.
+private fun calculatedSlopes(pairs: List<Pair<Int, Int>>): Slopes {
+    val embeddingSlopes = zerosLike(embeddingWeights)
+    val outputSlopes = zerosLike(outputWeights)
+
+    for ((inputId, targetId) in pairs) {
+        // Signaal: de kansen, met 1 eraf bij het juiste vervolg.
+        val signal = softmax(forward(inputId))
+        signal[targetId] -= 1.0
+
+        val embedding = embeddingWeights[inputId]
+
+        // W: embeddingwaarde van de rij maal signaal van de kolom.
+        for (row in outputWeights.indices) {
+            for (column in signal.indices) {
+                outputSlopes[row][column] += embedding[row] * signal[column] / pairs.size
+            }
+        }
+
+        // E: alleen de rij van het invoertoken.
+        for (position in embedding.indices) {
+            val sum = signal.indices.sumOf { column -> outputWeights[position][column] * signal[column] }
+            embeddingSlopes[inputId][position] += sum / pairs.size
+        }
+    }
+
+    return Slopes(embeddingSlopes, outputSlopes)
+}
+
 // Past iedere cel aan tegen de helling in.
 private fun update(matrix: Array<DoubleArray>, slopes: Array<DoubleArray>, learningRate: Double) {
     matrix.forEachIndexed { row, weights ->
@@ -116,6 +153,17 @@ private fun printSlopes(name: String, slopes: Array<DoubleArray>) {
     }
 }
 
+// Stopt het programma als een cel meer dan een heel klein beetje verschilt.
+private fun checkSameSlopes(measured: Array<DoubleArray>, calculated: Array<DoubleArray>) {
+    for (row in measured.indices) {
+        for (column in measured[row].indices) {
+            check(abs(measured[row][column] - calculated[row][column]) < 1e-6) {
+                "Helling verschilt op [$row][$column]"
+            }
+        }
+    }
+}
+
 // Eén trainingsstap: eerst alle acht hellingen meten, daarna pas bijstellen.
 private fun trainingStep(pairs: List<Pair<Int, Int>>) {
     println("Loss voor de update: ${averageLoss(pairs)}")
@@ -124,6 +172,15 @@ private fun trainingStep(pairs: List<Pair<Int, Int>>) {
     val outputSlopes = slopes(outputWeights, pairs)
     printSlopes("E", embeddingSlopes)
     printSlopes("W", outputSlopes)
+
+    // K4: dezelfde hellingen, nu berekend in plaats van gemeten.
+    val calculated = calculatedSlopes(pairs)
+    println("Berekend met het signaal:")
+    printSlopes("E", calculated.embedding)
+    printSlopes("W", calculated.output)
+    checkSameSlopes(embeddingSlopes, calculated.embedding)
+    checkSameSlopes(outputSlopes, calculated.output)
+    println("Gemeten en berekende hellingen komen overeen.")
 
     update(embeddingWeights, embeddingSlopes, learningRate = 0.1)
     update(outputWeights, outputSlopes, learningRate = 0.1)
