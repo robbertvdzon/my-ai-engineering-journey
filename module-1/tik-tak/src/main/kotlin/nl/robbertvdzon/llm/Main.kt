@@ -11,10 +11,12 @@ import nl.robbertvdzon.llm.training.impl.TrainingService
 
 // Hier kies je welke implementaties gebruikt worden en welke taken draaien.
 fun main() {
-    val textTask: TextTask = TextTaskService(ModelFactoryService(), TrainingService())
-    val imageTask: ImageTask = ImageTaskService()
+    val models = ModelFactoryService()
+    val textTask: TextTask = TextTaskService(models, TrainingService())
+    val imageTask: ImageTask = ImageTaskService(models)
 
     textTask.trainAndReport(tikTakConfig)
     imageTask.checkDrawings(digitConfig)
     imageTask.prepareDataset(digitConfig)
+    imageTask.forwardPass(digitConfig)
 }

@@ -7,4 +7,7 @@ interface ImageTask {
 
     // C2: maak de trainings-, validatie- en testset.
     fun prepareDataset(config: ImageTaskConfig)
+
+    // C3: laat een ongetraind model een tekening voorspellen.
+    fun forwardPass(config: ImageTaskConfig)
 }

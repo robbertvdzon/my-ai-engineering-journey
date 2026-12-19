@@ -205,4 +205,7 @@ val digitConfig = ImageTaskConfig(
     ),
     variantsPerDrawing = 3,
     seed = 42,
+    hiddenCount = 16,
+    classCount = 10,
+    modelSeed = 42,
 )

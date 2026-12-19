@@ -1,7 +1,5 @@
 package nl.robbertvdzon.llm.model.impl
 
-import kotlin.math.exp
-import kotlin.math.ln
 import nl.robbertvdzon.llm.common.Example
 import nl.robbertvdzon.llm.model.Matrix
 import nl.robbertvdzon.llm.model.TrainableModel
@@ -21,7 +19,7 @@ class ModelService constructor(
     }
 
     override fun averageLoss(examples: List<Example>): Double =
-        examples.map { loss(probabilities(it.inputId), it.targetId) }.average()
+        examples.map { crossEntropy(probabilities(it.inputId), it.targetId) }.average()
 
     // Een score per mogelijk antwoord: de rij van E bij deze invoer, maal W.
     private fun scores(inputId: Int): DoubleArray {
@@ -33,19 +31,4 @@ class ModelService constructor(
             }
         }
     }
-
-    // Maakt van scores kansen die samen 1.0 zijn.
-    private fun softmax(scores: DoubleArray): DoubleArray {
-        // De hoogste score eraf trekken verandert de kansen niet,
-        // maar voorkomt dat exp() te groot wordt.
-        val highest = scores.max()
-        val exponents = scores.map { exp(it - highest) }
-        val total = exponents.sum()
-
-        return exponents.map { it / total }.toDoubleArray()
-    }
-
-    // Hoe minder kans op het juiste antwoord, hoe hoger de straf.
-    private fun loss(probabilities: DoubleArray, targetId: Int): Double =
-        -ln(probabilities[targetId])
 }

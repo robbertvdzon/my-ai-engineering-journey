@@ -1,5 +1,6 @@
 package nl.robbertvdzon.llm.image.impl
 
+import nl.robbertvdzon.llm.common.Prediction
 import nl.robbertvdzon.llm.image.Drawing
 import nl.robbertvdzon.llm.image.ImageData
 import nl.robbertvdzon.llm.image.ImageDataset
@@ -26,6 +27,16 @@ class ImageReportService(private val data: ImageData) : ImageReport {
         println("Dezelfde seed geeft dezelfde varianten en geen tekening staat in twee sets.")
 
         exampleLabels.forEach { label -> printVariants(dataset.training.filter { it.label == label }) }
+    }
+
+    override fun printPrediction(label: Int, prediction: Prediction, loss: Double) {
+        println("Verborgen waarden: ${prediction.hidden.size}, scores: ${prediction.scores.size}")
+        println("Label: $label, voorspelling: ${prediction.predictedId}")
+        prediction.probabilities.forEachIndexed { digit, probability ->
+            println("  kans op $digit: ${"%.1f".format(probability * 100)}%")
+        }
+        println("Som van de kansen: ${"%.6f".format(prediction.probabilities.sum())}")
+        println("Loss: ${"%.4f".format(loss)}")
     }
 
     // Het eerste voorbeeld is het origineel, de rest zijn de varianten.

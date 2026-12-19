@@ -13,4 +13,7 @@ data class ImageTaskConfig(
     val testDrawings: List<Drawing>,       // los getekend, voor de eindmeting
     val variantsPerDrawing: Int,           // alleen voor de trainingstekeningen
     val seed: Int,                         // zelfde seed, zelfde varianten
+    val hiddenCount: Int,                  // verborgen neuronen in het model
+    val classCount: Int,                   // aantal mogelijke antwoorden
+    val modelSeed: Int,                    // zelfde seed, zelfde begingewichten
 )

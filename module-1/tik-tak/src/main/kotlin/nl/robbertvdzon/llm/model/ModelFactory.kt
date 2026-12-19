@@ -1,8 +1,12 @@
 package nl.robbertvdzon.llm.model
 
 import nl.robbertvdzon.llm.common.ModelConfig
+import nl.robbertvdzon.llm.common.NetworkConfig
 
 interface ModelFactory {
     // Een nieuw model met willekeurige gewichten. Zelfde seed, zelfde gewichten.
     fun random(config: ModelConfig, seed: Int): TrainableModel
+
+    // Een nieuw netwerk met willekeurige gewichten en biases op 0.
+    fun randomNetwork(config: NetworkConfig, seed: Int): NetworkModel
 }
