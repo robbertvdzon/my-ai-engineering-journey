@@ -1,8 +1,10 @@
 package nl.robbertvdzon.tiktak
 
+import java.io.File
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.ln
+import kotlin.random.Random
 
 private val vocabulary = mapOf("tik" to 0, "tak" to 1)
 
@@ -15,6 +17,12 @@ private val outputWeights: Array<DoubleArray> = arrayOf(
     doubleArrayOf(-1.0, 1.0),
     doubleArrayOf(1.0, -1.0),
 )
+
+// E en W samen, zodat dezelfde functies ook met andere matrices werken.
+private class Model(val embedding: Array<DoubleArray>, val output: Array<DoubleArray>)
+
+// De met de hand gekozen gewichten van K1 tot en met K4.
+private val handModel = Model(embeddingWeights, outputWeights)
 
 private fun tokenize(text: String): IntArray {
     val list = text.split(" ").map{
@@ -29,11 +37,11 @@ private fun trainingPairs(tokenIds: IntArray): List<Pair<Int, Int>> {
 }
 
 // Score per mogelijk volgend woord: de embedding (rij van E) maal W.
-private fun forward(id: Int): DoubleArray {
-    val embedding = embeddingWeights[id]
+private fun forward(id: Int, model: Model = handModel): DoubleArray {
+    val embedding = model.embedding[id]
     return DoubleArray(vocabulary.size) { nextWordId ->
         embedding.indices.sumOf { position ->
-            embedding[position] * outputWeights[position][nextWordId]
+            embedding[position] * model.output[position][nextWordId]
         }
     }
 }
@@ -54,11 +62,11 @@ private fun mostLikely(values: DoubleArray): Int =
     values.indices.maxBy { values[it] }
 
 // Geeft alleen de nieuwe tokens terug, dus zonder startId.
-private fun generate(startId: Int, newTokenCount: Int): IntArray {
+private fun generate(startId: Int, newTokenCount: Int, model: Model = handModel): IntArray {
     var currentId = startId
 
     return IntArray(newTokenCount) {
-        currentId = mostLikely(forward(currentId))
+        currentId = mostLikely(forward(currentId, model))
         currentId
     }
 }
@@ -68,8 +76,8 @@ private fun loss(probabilities: DoubleArray, targetId: Int): Double =
     -ln(probabilities[targetId])
 
 // Gemiddelde loss over de paren, met de gewichten die nu in E en W staan.
-private fun averageLoss(pairs: List<Pair<Int, Int>>): Double =
-    pairs.map { (inputId, targetId) -> loss(softmax(forward(inputId)), targetId) }.average()
+private fun averageLoss(pairs: List<Pair<Int, Int>>, model: Model = handModel): Double =
+    pairs.map { (inputId, targetId) -> loss(softmax(forward(inputId, model)), targetId) }.average()
 
 // Schat hoe snel de loss verandert als je alleen deze ene cel verandert.
 private fun slope(
@@ -108,19 +116,19 @@ private fun zerosLike(matrix: Array<DoubleArray>): Array<DoubleArray> =
 
 // K4: bereken de hellingen rechtstreeks uit de voorspelling (backpropagation).
 // Het resultaat is het gemiddelde over alle paren, net als de loss.
-private fun calculatedSlopes(pairs: List<Pair<Int, Int>>): Slopes {
-    val embeddingSlopes = zerosLike(embeddingWeights)
-    val outputSlopes = zerosLike(outputWeights)
+private fun calculatedSlopes(pairs: List<Pair<Int, Int>>, model: Model = handModel): Slopes {
+    val embeddingSlopes = zerosLike(model.embedding)
+    val outputSlopes = zerosLike(model.output)
 
     for ((inputId, targetId) in pairs) {
         // Signaal: de kansen, met 1 eraf bij het juiste vervolg.
-        val signal = softmax(forward(inputId))
+        val signal = softmax(forward(inputId, model))
         signal[targetId] -= 1.0
 
-        val embedding = embeddingWeights[inputId]
+        val embedding = model.embedding[inputId]
 
         // W: embeddingwaarde van de rij maal signaal van de kolom.
-        for (row in outputWeights.indices) {
+        for (row in model.output.indices) {
             for (column in signal.indices) {
                 outputSlopes[row][column] += embedding[row] * signal[column] / pairs.size
             }
@@ -128,7 +136,7 @@ private fun calculatedSlopes(pairs: List<Pair<Int, Int>>): Slopes {
 
         // E: alleen de rij van het invoertoken.
         for (position in embedding.indices) {
-            val sum = signal.indices.sumOf { column -> outputWeights[position][column] * signal[column] }
+            val sum = signal.indices.sumOf { column -> model.output[position][column] * signal[column] }
             embeddingSlopes[inputId][position] += sum / pairs.size
         }
     }
@@ -182,6 +190,127 @@ private fun trainingStep(pairs: List<Pair<Int, Int>>) {
     println("Loss na de update: ${averageLoss(pairs)}")
 }
 
+private const val EPOCHS = 1000
+private const val LEARNING_RATE = 0.1
+
+// Een matrix met kleine willekeurige waarden tussen -0,1 en +0,1.
+private fun randomMatrix(rows: Int, columns: Int, random: Random): Array<DoubleArray> =
+    Array(rows) { DoubleArray(columns) { random.nextDouble(-0.1, 0.1) } }
+
+private fun randomModel(inputCount: Int, width: Int, random: Random): Model =
+    Model(
+        embedding = randomMatrix(inputCount, width, random),
+        output = randomMatrix(width, vocabulary.size, random),
+    )
+
+// Per epoch eerst alle hellingen berekenen, daarna pas beide matrices aanpassen.
+private fun train(model: Model, examples: List<Pair<Int, Int>>) {
+    repeat(EPOCHS) {
+        val slopes = calculatedSlopes(examples, model)
+        update(model.embedding, slopes.embedding, LEARNING_RATE)
+        update(model.output, slopes.output, LEARNING_RATE)
+    }
+}
+
+// Opslaan als tekst: een regel per rij, een lege regel tussen E en W.
+private fun save(model: Model, file: File) {
+    fun text(matrix: Array<DoubleArray>) = matrix.joinToString("\n") { it.joinToString(",") }
+
+    file.parentFile.mkdirs()
+    file.writeText(text(model.embedding) + "\n\n" + text(model.output))
+}
+
+private fun load(file: File): Model {
+    fun matrix(text: String) =
+        text.lines().map { line -> line.split(",").map(String::toDouble).toDoubleArray() }.toTypedArray()
+
+    val (embedding, output) = file.readText().split("\n\n")
+    return Model(matrix(embedding), matrix(output))
+}
+
+private fun printMeasurements(moment: String, model: Model, pairs: List<Pair<Int, Int>>) {
+    val tik = vocabulary.getValue("tik")
+    val tak = vocabulary.getValue("tak")
+
+    println("$moment de training:")
+    println("  Gemiddelde loss: ${averageLoss(pairs, model)}")
+    println("  Kans op tak na tik: ${softmax(forward(tik, model))[tak]}")
+    println("  Kans op tik na tak: ${softmax(forward(tak, model))[tik]}")
+}
+
+// Deel 1: het afwisselende patroon leren vanaf willekeurige gewichten.
+private fun learnAlternating() {
+    println("\nK5 deel 1: trainen op tik tak tik")
+    val pairs = trainingPairs(tokenize("tik tak tik"))
+    val model = randomModel(inputCount = 2, width = 2, random = Random(42))
+
+    printMeasurements("Voor", model, pairs)
+    train(model, pairs)
+    printMeasurements("Na", model, pairs)
+
+    val file = File("target/tik-tak-weights.txt")
+    save(model, file)
+    val loaded = load(file)
+
+    for (id in vocabulary.values) {
+        check(forward(id, model).contentEquals(forward(id, loaded))) { "Scores verschillen na herladen" }
+    }
+    println("Scores na herladen zijn gelijk (${file.path}).")
+
+    val generated = generate(vocabulary.getValue("tik"), newTokenCount = 6, model = loaded)
+    println("Zes nieuwe tokens vanaf tik: ${generated.contentToString()}")
+}
+
+private fun report(
+    name: String,
+    model: Model,
+    examples: List<Pair<Int, Int>>,
+    inputNames: List<String>,
+) {
+    println("\n$name")
+    println("  Loss voor training: ${averageLoss(examples, model)}")
+    train(model, examples)
+    println("  Loss na training: ${averageLoss(examples, model)}")
+
+    val words = vocabulary.keys.toList()
+    inputNames.forEachIndexed { inputId, inputName ->
+        val probabilities = softmax(forward(inputId, model))
+        println(
+            "  Na $inputName: kies ${words[mostLikely(probabilities)]} " +
+                "(kans tik ${"%.3f".format(probabilities[0])}, tak ${"%.3f".format(probabilities[1])})"
+        )
+    }
+}
+
+// Deel 2: helpt meer gewichten, of meer context?
+private fun compareContext() {
+    println("\nK5 deel 2: tik tik tak tak tik tik tak tak tik tik")
+    val windows = tokenize("tik tik tak tak tik tik tak tak tik tik").toList().windowed(3)
+
+    // Beide varianten voorspellen hetzelfde derde token.
+    val oneToken = windows.map { (_, second, target) -> second to target }
+    // Twee tokens samen als een paar-ID: 0 = tik tik, 1 = tik tak, 2 = tak tik, 3 = tak tak.
+    val twoTokens = windows.map { (first, second, target) -> first * 2 + second to target }
+
+    report(
+        "Breed, een token context (E 2x32, W 32x2)",
+        randomModel(inputCount = 2, width = 32, random = Random(42)),
+        oneToken,
+        listOf("tik", "tak"),
+    )
+    report(
+        "Klein, twee tokens context (E 4x2, W 2x2)",
+        randomModel(inputCount = 4, width = 2, random = Random(42)),
+        twoTokens,
+        listOf("tik tik", "tik tak", "tak tik", "tak tak"),
+    )
+}
+
+private fun runK5() {
+    learnAlternating()
+    compareContext()
+}
+
 fun main() {
     val tokenIds = tokenize("tik tak tik")
     val pairs = trainingPairs(tokenIds)
@@ -214,4 +343,7 @@ fun main() {
 
     // K3p: als laatste, want deze stap verandert de gewichten.
     trainingStep(pairs)
+
+    // K5: werkt met eigen, willekeurige matrices.
+    runK5()
 }
