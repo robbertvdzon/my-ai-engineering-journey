@@ -23,4 +23,5 @@ fun main() {
     imageTask.prepareDataset(digitConfig)
     imageTask.forwardPass(digitConfig)
     imageTask.learn(digitConfig)
+    imageTask.compareLearningRates(digitConfig)
 }

@@ -6,16 +6,21 @@ import nl.robbertvdzon.llm.common.VectorExample
 import nl.robbertvdzon.llm.model.TrainableNetwork
 import nl.robbertvdzon.llm.training.NetworkTraining
 
-class NetworkTrainingService(private val learningRate: Double = 0.1) : NetworkTraining {
+class NetworkTrainingService : NetworkTraining {
 
-    override fun train(model: TrainableNetwork, examples: List<VectorExample>, epochs: Int) {
+    override fun train(
+        model: TrainableNetwork,
+        examples: List<VectorExample>,
+        epochs: Int,
+        learningRate: Double,
+    ) {
         repeat(epochs) {
             // Eerst alle hellingen berekenen, pas daarna alles in een keer aanpassen.
             val slopes = calculateSlopes(model, examples)
-            adjust(model.hiddenWeights, slopes.hiddenWeights)
-            adjust(model.hiddenBiases, slopes.hiddenBiases)
-            adjust(model.outputWeights, slopes.outputWeights)
-            adjust(model.outputBiases, slopes.outputBiases)
+            adjust(model.hiddenWeights, slopes.hiddenWeights, learningRate)
+            adjust(model.hiddenBiases, slopes.hiddenBiases, learningRate)
+            adjust(model.outputWeights, slopes.outputWeights, learningRate)
+            adjust(model.outputBiases, slopes.outputBiases, learningRate)
         }
     }
 
@@ -65,15 +70,15 @@ class NetworkTrainingService(private val learningRate: Double = 0.1) : NetworkTr
     }
 
     // Zet iedere waarde een klein stapje tegen de helling in.
-    private fun adjust(values: DoubleArray, slopes: DoubleArray) {
+    private fun adjust(values: DoubleArray, slopes: DoubleArray, learningRate: Double) {
         for (index in values.indices) {
             values[index] -= learningRate * slopes[index]
         }
     }
 
-    private fun adjust(weights: Matrix, slopes: Matrix) {
+    private fun adjust(weights: Matrix, slopes: Matrix, learningRate: Double) {
         for (row in weights.indices) {
-            adjust(weights[row], slopes[row])
+            adjust(weights[row], slopes[row], learningRate)
         }
     }
 

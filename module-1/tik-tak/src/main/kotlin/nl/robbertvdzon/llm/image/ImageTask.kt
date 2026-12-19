@@ -13,4 +13,7 @@ interface ImageTask {
 
     // C4: controleer de hellingen en leer het model de originele tekeningen.
     fun learn(config: ImageTaskConfig)
+
+    // C5: kies een leertempo op de validatieset en meet die versie op de testset.
+    fun compareLearningRates(config: ImageTaskConfig)
 }

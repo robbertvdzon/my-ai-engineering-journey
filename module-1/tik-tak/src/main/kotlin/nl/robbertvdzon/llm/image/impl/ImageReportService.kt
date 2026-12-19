@@ -8,6 +8,7 @@ import nl.robbertvdzon.llm.image.Drawing
 import nl.robbertvdzon.llm.image.ImageData
 import nl.robbertvdzon.llm.image.ImageDataset
 import nl.robbertvdzon.llm.image.ImageReport
+import nl.robbertvdzon.llm.image.Score
 import nl.robbertvdzon.llm.model.NetworkModel
 
 class ImageReportService(private val data: ImageData) : ImageReport {
@@ -52,12 +53,24 @@ class ImageReportService(private val data: ImageData) : ImageReport {
         }
     }
 
-    override fun printScore(moment: String, model: NetworkModel, examples: List<VectorExample>) {
+    override fun printScore(moment: String, model: NetworkModel, examples: List<VectorExample>): Score {
         val predictions = examples.map { model.forward(it.inputs) to it.targetId }
         val loss = predictions.map { (prediction, targetId) -> model.loss(prediction, targetId) }.average()
         val correct = predictions.count { (prediction, targetId) -> prediction.predictedId == targetId }
 
         println("$moment: loss ${"%.4f".format(loss)}, goed voorspeld $correct van ${examples.size}")
+        return Score(loss, correct, examples.size)
+    }
+
+    override fun printResults(model: NetworkModel, examples: List<VectorExample>) {
+        for (example in examples) {
+            val prediction = model.forward(example.inputs)
+            val chance = prediction.probabilities[example.targetId] * 100
+            println(
+                "  echt ${example.targetId}, voorspeld ${prediction.predictedId}, " +
+                    "kans op ${example.targetId}: ${"%.1f".format(chance)}%"
+            )
+        }
     }
 
     // Het eerste voorbeeld is het origineel, de rest zijn de varianten.

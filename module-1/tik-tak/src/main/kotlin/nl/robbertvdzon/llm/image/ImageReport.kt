@@ -19,5 +19,8 @@ interface ImageReport {
     fun printSlopeComparisons(comparisons: List<SlopeComparison>)
 
     // Print de gemiddelde loss en het aantal juiste voorspellingen.
-    fun printScore(moment: String, model: NetworkModel, examples: List<VectorExample>)
+    fun printScore(moment: String, model: NetworkModel, examples: List<VectorExample>): Score
+
+    // Print per voorbeeld het echte cijfer, de voorspelling en de kans op het echte cijfer.
+    fun printResults(model: NetworkModel, examples: List<VectorExample>)
 }
