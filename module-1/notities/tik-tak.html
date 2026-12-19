@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tik-Tak · Van invoer naar voorspelling</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1440px;padding:24px 3%;background:#f3f6fa;color:#142e44;font:18px/1.4 system-ui,sans-serif}
+header,.row,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,3vw,42px);letter-spacing:-.04em}h2{font-size:23px}
+a{color:#095d9c}small{font-size:15px;font-weight:650}p{margin:6px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+article,section{background:white;border:1px solid #d5e0ea;border-radius:18px;padding:18px 24px}
+.blue{color:#135cb3}.green{color:#006746}.orange{color:#a24508}
+table{width:100%;border-spacing:5px;margin:9px 0}th,td{text-align:center;border-radius:7px;padding:6px;font-size:17px}
+td,code{font:600 23px/1.3 Menlo,monospace}td{background:#f1f5f9}th:first-child{text-align:left;width:32%}
+.active td{background:#dbeaff;color:#104eac}.active th{color:#104eac}
+.w td:nth-child(2),.left{background:#dcf6ec;color:#006344}.w td:nth-child(3),.right{background:#c9eee4;color:#005a48}
+.match{box-shadow:inset 0 0 0 2px #dc6b18}
+button{color:#164977;background:#f1f6fc;border:1px solid #b9cddd;font:inherit;font-weight:650;padding:7px 16px;cursor:pointer;border-radius:9px}
+button[aria-pressed=true]{color:white;background:#125cba}button:disabled{opacity:.45;cursor:default}
+.eq{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 15px;border-radius:10px;margin:10px 0}
+.eq strong{width:145px}.eq b{margin-left:auto}.pair{display:inline-block;background:#ffffffa8;padding:3px 8px;border-radius:6px}
+#train{margin:24px 0;border-top:5px solid #e98132}#train button[aria-pressed=true]{background:#aa4606}
+.controls{justify-content:flex-start;margin:16px 0}#train td{font-size:18px}td em{display:block;color:#a24508;font:600 14px Menlo,monospace}
+details{margin-top:16px}summary{cursor:pointer;font-weight:bold}
+@media(max-width:980px){.grid{grid-template-columns:1fr}body{font-size:16px}article,section{padding:14px}td,code,#train td{font-size:clamp(14px,3.8vw,20px)}th,td{font-size:14px;padding:4px}td em{font-size:12px}.eq{gap:6px;padding:8px}.eq strong{width:100%}button{padding:6px 10px}}
+</style>
+<header><h1>Tik-Tak · Van invoer naar voorspelling</h1><small>MODULE 1　 /　 3 invoertokens → 2 componenten → 2 scores</small></header>
+<p>Een component is één getal in de rij die je opzoekt. Kolom 0 van E hoort bij rij 0 van W. Voor component 1 geldt hetzelfde.</p>
+<div class="grid">
+<article><h2 class="blue">E · Wat hoort bij het huidige token?</h2>
+<p>Elke rij hoort bij één invoertoken. De twee kolommen geven samen de twee getallen waarmee je verder rekent.</p>
+<div id="e"></div>
+<p class="blue"><b>3 × 2 = 6 gewichten.</b> De blauwe rij is de invoer voor W.</p></article>
+<article><h2 class="green">W · Hoe telt elk getal mee voor het vervolg?</h2>
+<p>Elke rij hoort bij één component. Elke kolom hoort bij één mogelijke uitkomst. ‘start’ kan nooit de uitkomst zijn.</p>
+<div id="w"></div><p>Een gewicht van −1 keert het teken om. Een gewicht van +1 laat het getal gelijk.</p>
+<p class="green"><b>2 × 2 = 4 gewichten.</b> Samen met E zijn dat er tien.</p></article>
+</div>
+<section><div class="row"><h2>Vermenigvuldig per component en tel op</h2><div id="tokens">Invoer　<button>start</button> <button>tik</button> <button>tak</button></div></div>
+<div id="math" aria-live="polite"></div>
+<small>Handgekozen voorbeeldgewichten　·　start → tik　·　tik → tak　·　tak → tik</small></section>
+<section id="train"><h2 class="orange">Leren · Wat verandert er na één ronde?</h2>
+<p>Hier beginnen we opnieuw. Elke ronde voorspelt het model alle drie de paren. Daarna werkt het E en W tegelijk bij. Kies een beginstand en stap door de rondes.</p>
+<div class="controls" id="modes"><button>E en W op nul</button><button>Alleen E op nul</button></div>
+<div class="controls"><button id="prev">← Terug</button><b id="round"></b><button id="next">Volgende ronde →</button><button id="reset">Opnieuw</button></div>
+<div id="results" aria-live="polite"></div>
+<details><summary>Hoe bereken je de eerste stap met alleen E op nul?</summary>
+<p>Voor ‘start’ zijn beide scores nul. Softmax maakt daar twee kansen van 0,5 van. We willen kans 1 voor ‘tik’ en 0 voor ‘tak’. Bij softmax met kruis­entropie is de afgeleide naar de scores gelijk aan kans min doel, dus [−0,5, +0,5].</p>
+<p>Backpropagation rekent die fout terug via de twee rijen van W. Voor component 0 krijg je (−0,5 × −1) + (0,5 × 1) = 1. Voor component 1 krijg je (−0,5 × 1) + (0,5 × −1) = −1.</p>
+<p>Gradient descent trekt de gradiënt maal de stapgrootte af. Met stapgrootte 0,5 wordt de rij van ‘start’ dus [0 − 0,5 × 1, 0 − 0,5 × (−1)] = [−0,5, +0,5]. W verandert pas bij de tweede stap omdat de oude E eerst nul was.</p>
+<p>We gebruiken de som van de drie verliezen, zonder afronding tijdens het rekenen. De loss per paar is de negatieve natuurlijke logaritme van de kans op het gewenste vervolg.</p></details>
+</section>
+<nav><a href="../../index.html#notities">← Aantekeningen</a>　 <a href="Taalmodel-met-acht-gewichten.pdf">Het oorspronkelijke model met acht gewichten (pdf)</a>　 <a href="Van-prompt-tot-antwoord-uitgebreid.pdf">Van prompt tot antwoord (pdf)</a></nav>
+<script>
+const $=id=>document.getElementById(id), inputs=['tik','tak','start'], outputs=['tik','tak'], components=['component 0','component 1']
+const E=[[1,.5],[.5,1],[.25,1]], W=[[-1,1],[1,-1]], target=[1,0,0]
+const fmt=(x,n=2)=>x.toFixed(n).replace('.',',').replace('-','−')
+const signed=(x,n)=> (x>0?'+':'')+fmt(x,n)
+function table(rows,cols,values,corner,selected=-1,previous=null){
+ return '<table><thead><tr><th>'+corner+'</th>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+
+ rows.map((r,i)=>'<tr class="'+(selected===i?'active':'')+'"><th>'+r+'</th>'+values[i].map((x,j)=>{
+ const delta=previous?x-previous[i][j]:0
+ return '<td class="'+(delta?'match':'')+'">'+(typeof x==='string'?x:fmt(x,previous?4:2))+(delta?'<em>Δ '+signed(delta,4)+'</em>':'')+'</td>'
+ }).join('')+'</tr>').join('')+'</tbody></table>'
+}
+const scores=(row,w)=>outputs.map((_,j)=>row[0]*w[0][j]+row[1]*w[1][j])
+const buttons=id=>Array.from($(id).querySelectorAll('button'))
+function select(i){
+ buttons('tokens').forEach((b,k)=>b.setAttribute('aria-pressed',b.textContent===inputs[i]))
+ $('e').innerHTML=table(inputs.map((x,k)=>k+' · '+x),components,E,'ID · invoer',i)
+ $('w').innerHTML=table(components,outputs.map(x=>'volgend '+x),W,'')
+ $('w').className='w'
+ const s=scores(E[i],W), best=s[0]>s[1]?0:1
+ $('math').innerHTML='<p>Na <b>'+inputs[i]+'</b> gebruik je voor beide scores dezelfde rij. Links in elk product staat het getal uit E, rechts het gewicht uit W.</p>'+
+ outputs.map((x,j)=>'<div class="eq '+(j?'right':'left')+'"><strong>Volgend '+x+'</strong><code>'+
+ E[i].map((v,k)=>'<span class="pair"><span class="blue">'+fmt(v)+'</span> × '+(W[k][j]<0?'(−1,00)':'1,00')+'</span>').join(' + ')+' = '+signed(s[j],2)+'</code>'+(j===best?'<b>→ voorspel '+x+'</b>':'')+'</div>').join('')
+}
+buttons('tokens').forEach((b,i)=>b.onclick=()=>select(i===0?2:i-1))
+select(2)
+let round=0,mode=0
+const zeros=n=>Array.from({length:n},()=>[0,0])
+function render(){
+ let e=zeros(3),w=mode?W:zeros(2),oldE=e,oldW=w,rows,loss
+ for(let t=0;t<=round;t++){
+  const de=zeros(3),dw=zeros(2)
+  loss=0
+  rows=e.map((row,i)=>{
+   const s=scores(row,w),p=s.map(v=>Math.exp(v)/(Math.exp(s[0])+Math.exp(s[1])))
+   loss-=Math.log(p[target[i]])
+   for(let j=0;j<2;j++)for(let k=0;k<2;k++){
+    const error=p[j]-Number(j===target[i])
+    de[i][k]+=error*w[k][j]
+    dw[k][j]+=error*row[k]
+   }
+   return [fmt(s[0],3),fmt(s[1],3),fmt(100*p[target[i]],1)+'%']
+  })
+  if(t===round)break
+  const update=(a,d)=>a.map((row,i)=>row.map((v,k)=>v-.5*d[i][k]))
+  oldE=e;oldW=w;e=update(e,de);w=update(w,dw)
+ }
+ buttons('modes').forEach((b,k)=>b.setAttribute('aria-pressed',mode===k))
+ $('prev').disabled=!round;$('next').disabled=round===20;$('round').textContent='Ronde '+round+' / 20'
+ $('results').innerHTML='<p>'+(mode===0?'Beide matrices blijven nul. De gradiënt van E hangt af van W en die van W hangt af van E. Beide gradiënten zijn dus nul, ook al is de loss positief.':round===0?'W begint met de vier handgekozen gewichten van boven. Zo kan E bij de eerste stap al veranderen.':round===1?'Alleen E is veranderd. De drie gewenste vervolgen hebben nu de hoogste score.':'Beide matrices veranderen. De kans op het gewenste vervolg neemt verder toe.')+'</p>'+
+ '<div class="grid"><div><b class="blue">E · invoer</b>'+table(inputs,components,e,'',-1,oldE)+'</div><div><b class="green">W · uitvoer</b>'+table(components,outputs,w,'',-1,oldW)+'</div></div>'+
+ '<p class="orange">Δ geeft de verandering sinds de vorige ronde aan.</p><b>Totale loss　'+fmt(loss,4)+'</b>'+
+ table(inputs.map((x,i)=>x+' → '+outputs[target[i]]),['Score tik','Score tak','Kans op doel'],rows,'Trainingspaar')+
+ '<p>Bij gelijke scores heeft het model geen voorkeur. De kans op elk vervolg is dan 50%.</p>'
+}
+buttons('modes').forEach((b,i)=>b.onclick=()=>{mode=i;round=0;render()})
+$('prev').onclick=()=>{round--;render()};$('next').onclick=()=>{round++;render()};$('reset').onclick=()=>{round=0;render()};render()
+</script></html>
