@@ -1,0 +1,19 @@
+package nl.robbertvdzon.llm
+
+import nl.robbertvdzon.llm.image.ImageTask
+import nl.robbertvdzon.llm.image.digitConfig
+import nl.robbertvdzon.llm.image.impl.ImageTaskService
+import nl.robbertvdzon.llm.model.impl.ModelFactoryService
+import nl.robbertvdzon.llm.tiktak.TextTask
+import nl.robbertvdzon.llm.tiktak.impl.TextTaskService
+import nl.robbertvdzon.llm.tiktak.tikTakConfig
+import nl.robbertvdzon.llm.training.impl.TrainingService
+
+// Hier kies je welke implementaties gebruikt worden en welke taken draaien.
+fun main() {
+    val textTask: TextTask = TextTaskService(ModelFactoryService(), TrainingService())
+    val imageTask: ImageTask = ImageTaskService()
+
+    textTask.trainAndReport(tikTakConfig)
+    imageTask.checkDrawings(digitConfig)
+}

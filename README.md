@@ -8,7 +8,7 @@ Ik leg per opdracht de ontwerpkeuze, test, uitkomst en beperkingen vast zodra ik
 
 ## Module 1 · Tik-Tak in Kotlin
 
-Het raamwerk voor K1p staat in [Main.kt](module-1/tik-tak/src/main/kotlin/nl/robbertvdzon/tiktak/Main.kt). Bouw vanaf de root met Maven en JDK 21 of hoger.
+Het raamwerk voor K1p staat in [Main.kt](module-1/tik-tak/src/main/kotlin/nl/robbertvdzon/llm/Main.kt). Bouw vanaf de root met Maven en JDK 21 of hoger.
 
 ```sh
 mvn verify
