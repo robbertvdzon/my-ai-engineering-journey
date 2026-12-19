@@ -5,3 +5,17 @@
 Ik leg per opdracht de ontwerpkeuze, test, uitkomst en beperkingen vast zodra ik deze zelf heb onderzocht. Duinlijn is fictief.
 
 [Voortgang per module en les](https://robbertvdzon.github.io/my-ai-engineering-journey/#route) · [Projecten en opdrachten](https://robbertvdzon.github.io/my-ai-engineering-journey/#projecten) · [Technische aantekeningen](https://robbertvdzon.github.io/my-ai-engineering-journey/#notities)
+
+## Module 1 · Tik-Tak in Kotlin
+
+Het raamwerk voor K1p staat in [Main.kt](module-1/tik-tak/src/main/kotlin/nl/robbertvdzon/tiktak/Main.kt). Bouw vanaf de root met Maven en JDK 21 of hoger.
+
+```sh
+mvn verify
+```
+
+Voer de oefening na het invullen van de drie TODO's uit vanaf de root.
+
+```sh
+mvn -pl module-1/tik-tak compile exec:java
+```
