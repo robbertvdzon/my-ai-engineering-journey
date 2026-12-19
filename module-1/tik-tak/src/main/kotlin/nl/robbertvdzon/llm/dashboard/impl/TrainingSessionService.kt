@@ -6,12 +6,10 @@ import nl.robbertvdzon.llm.dashboard.Measurement
 import nl.robbertvdzon.llm.dashboard.ModelStore
 import nl.robbertvdzon.llm.dashboard.RunSettings
 import nl.robbertvdzon.llm.dashboard.SavedModel
+import nl.robbertvdzon.llm.dashboard.SessionData
 import nl.robbertvdzon.llm.dashboard.SessionState
 import nl.robbertvdzon.llm.dashboard.Status
 import nl.robbertvdzon.llm.dashboard.TrainingSession
-import nl.robbertvdzon.llm.image.ImageData
-import nl.robbertvdzon.llm.image.ImageDatasetBuilder
-import nl.robbertvdzon.llm.image.ImageTaskConfig
 import nl.robbertvdzon.llm.model.ModelFactory
 import nl.robbertvdzon.llm.model.TrainableNetwork
 import nl.robbertvdzon.llm.training.NetworkTraining
@@ -25,23 +23,25 @@ private const val TOLERANCE = 1e-9
 
 // Alle functies zijn @Synchronized: de training en de webserver werken in verschillende threads.
 class TrainingSessionService(
-    private val config: ImageTaskConfig,
-    private val data: ImageData,
-    private val datasets: ImageDatasetBuilder,
+    private val data: SessionData,
+    private val seed: Int,
     private val models: ModelFactory,
     private val training: NetworkTraining,
     private val store: ModelStore,
 ) : TrainingSession {
 
-    // De vaste tekening waarmee opslaan en laden gecontroleerd wordt.
-    private val checkPixels = data.toExample(config.drawings.first { it.label == 7 }).inputs
+    override val width = data.width
+    override val height = data.height
 
-    private var settings = RunSettings()
+    // Het vaste voorbeeld waarmee opslaan en laden gecontroleerd wordt.
+    private val checkPixels = data.example(0).inputs
+
+    private var settings = data.defaultSettings
     private var status = Status.READY
     private var epoch = 0
     private var trainingSet = emptyList<VectorExample>()
     private var validationSet = emptyList<VectorExample>()
-    private var shuffle = Random(config.seed)
+    private var shuffle = Random(seed)
     private val measurements = mutableListOf<Measurement>()
     private lateinit var model: TrainableNetwork
 
@@ -55,12 +55,14 @@ class TrainingSessionService(
     @Synchronized
     override fun state() = SessionState(status, epoch, settings, measurements.toList())
 
+    override fun example(index: Int): VectorExample = data.example(index)
+
     @Synchronized
     override fun reset(settings: RunSettings) {
         prepareData(settings)
         model = models.randomNetwork(
-            NetworkConfig(config.width * config.height, settings.hiddenCount, config.classCount),
-            config.modelSeed,
+            NetworkConfig(data.width * data.height, settings.hiddenCount, data.classCount),
+            seed,
         )
         run++
         status = Status.READY
@@ -125,15 +127,10 @@ class TrainingSessionService(
     }
 
     private fun prepareData(newSettings: RunSettings) {
-        val dataset = datasets.build(
-            config.copy(
-                variantsPerDrawing = newSettings.variantsPerDrawing,
-                maxChangedPixels = newSettings.maxChangedPixels,
-            )
-        )
-        trainingSet = dataset.training.map { data.toExample(it) }
-        validationSet = dataset.validation.map { data.toExample(it) }
-        shuffle = Random(config.seed)
+        val datasets = data.datasets(newSettings)
+        trainingSet = datasets.training
+        validationSet = datasets.validation
+        shuffle = Random(seed)
         settings = newSettings
     }
 

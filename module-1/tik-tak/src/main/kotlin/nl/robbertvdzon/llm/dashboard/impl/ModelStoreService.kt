@@ -4,7 +4,7 @@ import nl.robbertvdzon.llm.common.Matrix
 import nl.robbertvdzon.llm.dashboard.ModelStore
 import nl.robbertvdzon.llm.dashboard.RunSettings
 import nl.robbertvdzon.llm.dashboard.SavedModel
-import nl.robbertvdzon.llm.image.ImageTaskConfig
+import nl.robbertvdzon.llm.dashboard.SessionData
 import nl.robbertvdzon.llm.model.ModelFactory
 import java.io.File
 import java.util.Properties
@@ -14,7 +14,7 @@ private const val PIXEL_ORDER = "rij voor rij, van links naar rechts"
 // Bewaart een model als leesbaar tekstbestand met regels sleutel=waarde.
 class ModelStoreService(
     private val file: File,
-    private val config: ImageTaskConfig,
+    private val data: SessionData,
     private val models: ModelFactory,
 ) : ModelStore {
 
@@ -27,8 +27,8 @@ class ModelStoreService(
 
         // Afspraken over de invoer en de antwoorden.
         properties["pixelOrder"] = PIXEL_ORDER
-        properties["width"] = config.width.toString()
-        properties["height"] = config.height.toString()
+        properties["width"] = data.width.toString()
+        properties["height"] = data.height.toString()
         properties["labels"] = labels()
 
         properties["layers"] = "${model.hiddenWeights.size},${model.hiddenBiases.size},${model.outputBiases.size}"
@@ -43,6 +43,7 @@ class ModelStoreService(
         properties["hiddenCount"] = settings.hiddenCount.toString()
         properties["variantsPerDrawing"] = settings.variantsPerDrawing.toString()
         properties["maxChangedPixels"] = settings.maxChangedPixels.toString()
+        properties["trainingCount"] = settings.trainingCount.toString()
         properties["completedEpochs"] = saved.epoch.toString()
         properties["checkProbabilities"] = text(saved.checkProbabilities)
 
@@ -62,7 +63,7 @@ class ModelStoreService(
 
         // Een model met een andere pixelvolgorde zou zonder foutmelding verkeerd voorspellen.
         require(value("pixelOrder") == PIXEL_ORDER) { "Andere pixelvolgorde" }
-        require(int("width") == config.width && int("height") == config.height) { "Andere rastergrootte" }
+        require(int("width") == data.width && int("height") == data.height) { "Andere rastergrootte" }
         require(value("labels") == labels()) { "Andere labels" }
 
         return SavedModel(
@@ -79,13 +80,15 @@ class ModelStoreService(
                 hiddenCount = int("hiddenCount"),
                 variantsPerDrawing = int("variantsPerDrawing"),
                 maxChangedPixels = int("maxChangedPixels"),
+                // Ontbreekt in modellen die voor de MNIST-modus zijn opgeslagen.
+                trainingCount = properties.getProperty("trainingCount", "5000").toInt(),
             ),
             epoch = int("completedEpochs"),
             checkProbabilities = vector("checkProbabilities"),
         )
     }
 
-    private fun labels() = (0 until config.classCount).joinToString(",")
+    private fun labels() = (0 until data.classCount).joinToString(",")
 
     private fun text(values: DoubleArray) = values.joinToString(",")
 

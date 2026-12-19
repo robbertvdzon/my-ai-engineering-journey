@@ -11,7 +11,8 @@ import java.net.InetSocketAddress
 import java.net.URLDecoder
 
 // Een kleine webserver die alleen op deze computer bereikbaar is.
-class DashboardServerService(private val session: TrainingSession) : DashboardServer {
+// Iedere modus heeft een eigen sessie, die pas gemaakt wordt als hij nodig is.
+class DashboardServerService(private val sessions: Map<String, Lazy<TrainingSession>>) : DashboardServer {
 
     override fun start(port: Int) {
         val server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), port), 0)
@@ -33,14 +34,18 @@ class DashboardServerService(private val session: TrainingSession) : DashboardSe
             // Alles wat iets verandert moet een POST zijn.
             if (path in ACTIONS) require(exchange.requestMethod == "POST") { "Gebruik POST" }
 
+            val mode = parameters["mode"] ?: "small"
+            val session = requireNotNull(sessions[mode]) { "Onbekende modus: $mode" }.value
+
             val json = when (path) {
-                "/state" -> state()
-                "/predict" -> predict(parameters.getValue("pixels"))
-                "/weights" -> weights(parameters.getValue("neuron").toInt())
-                "/start" -> { session.start(settings(parameters)); state() }
-                "/reset" -> { session.reset(settings(parameters)); state() }
-                "/pause" -> { session.pause(); state() }
-                "/resume" -> { session.resume(); state() }
+                "/state" -> state(session)
+                "/predict" -> predict(session, parameters.getValue("pixels"))
+                "/weights" -> weights(session, parameters.getValue("neuron").toInt())
+                "/example" -> example(session, parameters.getValue("index").toInt())
+                "/start" -> { session.start(settings(parameters)); state(session) }
+                "/reset" -> { session.reset(settings(parameters)); state(session) }
+                "/pause" -> { session.pause(); state(session) }
+                "/resume" -> { session.resume(); state(session) }
                 "/save" -> message(session.save())
                 "/load" -> message(session.load())
                 else -> return send(exchange, 404, "text/plain", "Niet gevonden")
@@ -53,7 +58,7 @@ class DashboardServerService(private val session: TrainingSession) : DashboardSe
 
     // Parameters uit de URL (GET) of uit de inhoud (POST).
     private fun parameters(exchange: HttpExchange): Map<String, String> {
-        val body = exchange.requestBody.readNBytes(10_000).decodeToString()
+        val body = exchange.requestBody.readNBytes(100_000).decodeToString()
         val text = listOfNotNull(exchange.requestURI.rawQuery, body.ifEmpty { null }).joinToString("&")
 
         return text.split("&").filter { "=" in it }.associate { pair ->
@@ -69,18 +74,20 @@ class DashboardServerService(private val session: TrainingSession) : DashboardSe
         hiddenCount = parameters.getValue("hiddenCount").toInt(),
         variantsPerDrawing = parameters.getValue("variantsPerDrawing").toInt(),
         maxChangedPixels = parameters.getValue("maxChangedPixels").toInt(),
+        trainingCount = parameters.getValue("trainingCount").toInt(),
     )
 
-    private fun state(): String {
+    private fun state(session: TrainingSession): String {
         val state = session.state()
         val settings = state.settings
 
-        return """{"status":${quote(state.status.name)},"statusText":${quote(state.status.text)},""" +
+        return """{"width":${session.width},"height":${session.height},""" +
+            """"status":${quote(state.status.name)},"statusText":${quote(state.status.text)},""" +
             """"epoch":${state.epoch},""" +
             """"settings":{"learningRate":${settings.learningRate},"batchSize":${settings.batchSize},""" +
             """"epochs":${settings.epochs},"hiddenCount":${settings.hiddenCount},""" +
             """"variantsPerDrawing":${settings.variantsPerDrawing},""" +
-            """"maxChangedPixels":${settings.maxChangedPixels}},""" +
+            """"maxChangedPixels":${settings.maxChangedPixels},"trainingCount":${settings.trainingCount}},""" +
             """"measurements":${state.measurements.joinToString(",", "[", "]") { measurement(it) }}}"""
     }
 
@@ -89,12 +96,17 @@ class DashboardServerService(private val session: TrainingSession) : DashboardSe
             """"trainingTotal":${m.trainingTotal},"validationLoss":${number(m.validationLoss)},""" +
             """"validationCorrect":${m.validationCorrect},"validationTotal":${m.validationTotal}}"""
 
-    private fun predict(pixels: String): String {
+    private fun example(session: TrainingSession, index: Int): String {
+        val example = session.example(index)
+        return """{"pixels":${array(example.inputs)},"label":${example.targetId}}"""
+    }
+
+    private fun predict(session: TrainingSession, pixels: String): String {
         val values = pixels.split(",").map(String::toDouble).toDoubleArray()
         return """{"probabilities":${array(session.predict(values))}}"""
     }
 
-    private fun weights(neuron: Int) =
+    private fun weights(session: TrainingSession, neuron: Int) =
         """{"weights":${array(session.inputWeights(neuron))},"largest":${number(session.largestInputWeight())}}"""
 
     private fun message(text: String) = """{"message":${quote(text)}}"""

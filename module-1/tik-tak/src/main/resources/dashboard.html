@@ -8,16 +8,18 @@
   body { font-family: system-ui, sans-serif; margin: 20px; background: #f6f6f4; color: #1d1d1b; }
   h1 { font-size: 20px; margin: 0 0 16px; }
   h2 { font-size: 15px; margin: 0 0 12px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
-  section { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 16px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 16px; }
+  section { min-width: 0; overflow-x: auto; background: white; border: 1px solid #ddd; border-radius: 8px; padding: 16px; }
   button { padding: 6px 14px; margin: 0 6px 6px 0; cursor: pointer; }
   button:disabled { cursor: default; }
-  .grid { display: grid; grid-template-columns: repeat(5, 34px); gap: 3px; }
+  .grid { display: grid; grid-template-columns: repeat(5, 34px); gap: 3px; user-select: none; touch-action: none; }
   .grid div { width: 34px; height: 34px; border: 1px solid #bbb; border-radius: 3px; }
   #drawing div { cursor: pointer; }
-  #drawing div.on { background: #1d1d1b; }
-  .row { display: flex; gap: 20px; align-items: flex-start; }
-  .bars { flex: 1; font-size: 13px; }
+  .mnist .grid { grid-template-columns: repeat(28, 9px); gap: 1px; }
+  .mnist .grid div { width: 9px; height: 9px; border: 1px solid #e4e4e4; border-radius: 0; box-sizing: border-box; }
+  .mnist .small-only, body:not(.mnist) .mnist-only { display: none; }
+  .row { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  .bars { flex: 1; min-width: 180px; font-size: 13px; }
   .bar { display: grid; grid-template-columns: 12px 1fr 52px; gap: 8px; align-items: center; margin-bottom: 4px; }
   .track { background: #eee; border-radius: 3px; height: 12px; }
   .fill { background: #888; height: 12px; border-radius: 3px; }
@@ -35,6 +37,12 @@
 </head>
 <body>
 <h1>Cijferherkenning · lokaal dashboard</h1>
+<p>Modus
+  <select id="mode">
+    <option value="small">5 × 7 · eigen tekeningen</option>
+    <option value="mnist">28 × 28 · MNIST</option>
+  </select>
+</p>
 <div class="cards">
 
   <section>
@@ -42,7 +50,8 @@
     <div class="row">
       <div>
         <div class="grid" id="drawing"></div>
-        <p><button id="clear">Leegmaken</button></p>
+        <p><button id="clear">Leegmaken</button><button id="example">Voorbeeld laden</button></p>
+        <p class="note" id="exampleLabel"></p>
       </div>
       <div class="bars">
         <p>Voorspelling: <b id="predicted">–</b></p>
@@ -57,8 +66,9 @@
     <label>Batchgrootte <input id="batchSize" type="number" min="1" max="1000"></label>
     <label>Aantal epochs <input id="epochs" type="number" min="1" max="5000"></label>
     <label>Verborgen neuronen <input id="hiddenCount" type="number" min="1" max="64"></label>
-    <label>Ruis: varianten per cijfer <input id="variantsPerDrawing" type="number" min="0" max="10"></label>
-    <label>Ruis: pixels per variant (max) <input id="maxChangedPixels" type="number" min="1" max="5"></label>
+    <label class="small-only">Ruis: varianten per cijfer <input id="variantsPerDrawing" type="number" min="0" max="10"></label>
+    <label class="small-only">Ruis: pixels per variant (max) <input id="maxChangedPixels" type="number" min="1" max="5"></label>
+    <label class="mnist-only">Trainingsbeelden <input id="trainingCount" type="number" min="1" max="59000"></label>
     <p>
       <button id="start">Start</button>
       <button id="pause">Pauze</button>
@@ -93,13 +103,18 @@
 </div>
 
 <script>
-const SETTINGS = ['learningRate', 'batchSize', 'epochs', 'hiddenCount', 'variantsPerDrawing', 'maxChangedPixels'];
+const SETTINGS = ['learningRate', 'batchSize', 'epochs', 'hiddenCount', 'variantsPerDrawing', 'maxChangedPixels', 'trainingCount'];
 const $ = id => document.getElementById(id);
-const pixels = Array(35).fill(0);
+let pixels = [];
+let width = 0;
 let settingsShown = false;
+let exampleIndex = 0;
+const mode = () => $('mode').value;
 
+// Iedere aanvraag zegt om welke modus het gaat.
 async function call(path, body) {
-  const response = await fetch(path, body === undefined ? {} : { method: 'POST', body: new URLSearchParams(body) });
+  const url = path + (path.includes('?') ? '&' : '?') + 'mode=' + mode();
+  const response = await fetch(url, body === undefined ? {} : { method: 'POST', body: new URLSearchParams(body) });
   const result = await response.json();
   if (result.error) throw new Error(result.error);
   return result;
@@ -113,7 +128,9 @@ function showMessage(text, isError) {
 const chosenSettings = () => Object.fromEntries(SETTINGS.map(id => [id, $(id).value]));
 
 async function predict() {
-  const { probabilities } = await call('/predict?pixels=' + pixels.join(','));
+  const forMode = mode();
+  const { probabilities } = await call('/predict', { pixels: pixels.join(',') });
+  if (forMode !== mode()) return;
   const best = probabilities.indexOf(Math.max(...probabilities));
   $('predicted').textContent = pixels.some(p => p) ? best : '– (leeg raster)';
   $('bars').innerHTML = probabilities.map((chance, digit) =>
@@ -150,7 +167,27 @@ function chart(svg, measurements, training, validation, top, format) {
     + line(training, '#2a6fdb') + line(validation, '#d9730d');
 }
 
+// Een nieuw, leeg tekenraster in de maat van de modus.
+function buildDrawing(newWidth, height) {
+  width = newWidth;
+  pixels = Array(width * height).fill(0);
+  $('drawing').innerHTML = '';
+  pixels.forEach((_, i) => {
+    const cell = document.createElement('div');
+    cell.setAttribute('role', 'button');
+    cell.setAttribute('aria-label', `pixel rij ${Math.floor(i / width)} kolom ${i % width}`);
+    cell.dataset.index = i;
+    $('drawing').appendChild(cell);
+  });
+}
+
+function paint(index, value) {
+  pixels[index] = value;
+  $('drawing').children[index].style.background = `rgba(29,29,27,${value})`;
+}
+
 function show(state) {
+  if (pixels.length !== state.width * state.height) buildDrawing(state.width, state.height);
   if (!settingsShown) {
     SETTINGS.forEach(id => $(id).value = state.settings[id]);
     settingsShown = true;
@@ -205,22 +242,56 @@ async function action(path, body) {
   }
 }
 
-for (let i = 0; i < 35; i++) {
-  const cell = document.createElement('div');
-  cell.setAttribute('role', 'button');
-  cell.setAttribute('aria-label', `pixel rij ${Math.floor(i / 5)} kolom ${i % 5}`);
-  cell.onclick = () => {
-    pixels[i] = 1 - pixels[i];
-    cell.classList.toggle('on');
-    predict();
-  };
-  $('drawing').appendChild(cell);
+// 5 × 7: een klik zet een pixel aan of uit.
+// 28 × 28: slepen tekent een lijn van twee pixels dik, zoals in MNIST.
+let drawing = false;
+function draw(event, isClick) {
+  const cell = document.elementFromPoint(event.clientX, event.clientY);
+  if (!cell || cell.parentElement !== $('drawing')) return;
+  const i = Number(cell.dataset.index);
+  if (width === 5) {
+    if (isClick) paint(i, pixels[i] ? 0 : 1);
+    return;
+  }
+  [i, i + 1, i + width, i + width + 1]
+    .filter(index => index < pixels.length && Math.abs(index % width - i % width) <= 1)
+    .forEach(index => paint(index, 1));
 }
+$('drawing').onpointerdown = event => {
+  drawing = true;
+  $('drawing').releasePointerCapture(event.pointerId);
+  draw(event, true);
+};
+$('drawing').onpointermove = event => { if (drawing) draw(event, false); };
+window.onpointerup = () => {
+  if (drawing) predict();
+  drawing = false;
+};
 
 $('clear').onclick = () => {
-  pixels.fill(0);
-  [...$('drawing').children].forEach(cell => cell.classList.remove('on'));
+  pixels.forEach((_, i) => paint(i, 0));
+  $('exampleLabel').textContent = '';
   predict();
+};
+$('example').onclick = async () => {
+  const example = await call('/example?index=' + exampleIndex++);
+  example.pixels.forEach((value, i) => paint(i, value));
+  $('exampleLabel').textContent = 'Echt label: ' + example.label;
+  predict();
+};
+$('mode').onchange = async () => {
+  document.body.classList.toggle('mnist', mode() === 'mnist');
+  settingsShown = false;
+  pixels = [];
+  exampleIndex = 0;
+  $('exampleLabel').textContent = '';
+  showMessage(mode() === 'mnist' ? 'MNIST wordt ingelezen…' : '', false);
+  try {
+    await refresh();
+    showMessage('', false);
+  } catch (error) {
+    showMessage(error.message, true);
+  }
 };
 $('neuron').onchange = showWeights;
 $('start').onclick = () => action('/start', chosenSettings());

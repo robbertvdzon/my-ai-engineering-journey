@@ -1,8 +1,16 @@
 package nl.robbertvdzon.llm.dashboard
 
+import nl.robbertvdzon.llm.common.VectorExample
+
 // Een model met zijn training, dat gestart, gepauzeerd en bekeken kan worden.
 interface TrainingSession {
+    val width: Int
+    val height: Int
+
     fun state(): SessionState
+
+    // Een voorbeeld met zijn label, om in te laden en te bekijken.
+    fun example(index: Int): VectorExample
 
     // Nieuw model met deze instellingen, en trainen.
     fun start(settings: RunSettings)
