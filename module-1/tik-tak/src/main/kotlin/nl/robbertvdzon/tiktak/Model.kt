@@ -1,76 +1,29 @@
 package nl.robbertvdzon.tiktak
 
-import kotlin.math.exp
-import kotlin.math.ln
-import kotlin.random.Random
-
 // Een tabel met getallen: matrix[rij][kolom].
 typealias Matrix = Array<DoubleArray>
 
 // De afmetingen van een model.
 data class ModelConfig(
-    val inputCount: Int,               // aantal mogelijke invoeren
-    val embeddingWidth: Int,           // aantal getallen waarmee een invoer beschreven wordt
-    val outputCount: Int = words.size, // aantal mogelijke antwoorden
+    val inputCount: Int,     // aantal mogelijke invoeren
+    val embeddingWidth: Int, // aantal getallen waarmee een invoer beschreven wordt
+    val outputCount: Int,    // aantal mogelijke antwoorden
 )
 
-// Het model bestaat uit twee tabellen met gewichten:
-//   embedding (E): inputCount rijen x embeddingWidth kolommen
-//   output    (W): embeddingWidth rijen x outputCount kolommen
-class Model(val embedding: Matrix, val output: Matrix) {
-
-    private val outputCount = output.first().size
-
-    // Een score per mogelijk antwoord: de rij van E bij deze invoer, maal W.
-    fun scores(inputId: Int): DoubleArray {
-        val inputEmbedding = embedding[inputId]
-
-        return DoubleArray(outputCount) { outputId ->
-            inputEmbedding.indices.sumOf { position ->
-                inputEmbedding[position] * output[position][outputId]
-            }
-        }
-    }
-
+// Wat je nodig hebt om een model te gebruiken.
+interface Model {
     // De kans op ieder antwoord.
-    fun probabilities(inputId: Int): DoubleArray = softmax(scores(inputId))
+    fun probabilities(inputId: Int): DoubleArray
 
-    // Het antwoord met de hoogste score.
-    fun predict(inputId: Int): Int {
-        val scores = scores(inputId)
-        return scores.indices.maxBy { scores[it] }
-    }
+    // Het antwoord met de hoogste kans.
+    fun predict(inputId: Int): Int
 
     // De gemiddelde straf over de voorbeelden: hoe lager, hoe beter.
-    fun averageLoss(examples: List<Example>): Double =
-        examples.map { loss(probabilities(it.inputId), it.targetId) }.average()
-
-    companion object {
-        // Een nieuw model met kleine willekeurige gewichten tussen -0,1 en +0,1.
-        fun random(config: ModelConfig, seed: Int): Model {
-            val random = Random(seed)
-            fun randomMatrix(rows: Int, columns: Int): Matrix =
-                Array(rows) { DoubleArray(columns) { random.nextDouble(-0.1, 0.1) } }
-
-            return Model(
-                embedding = randomMatrix(config.inputCount, config.embeddingWidth),
-                output = randomMatrix(config.embeddingWidth, config.outputCount),
-            )
-        }
-    }
+    fun averageLoss(examples: List<Example>): Double
 }
 
-// Maakt van scores kansen die samen 1.0 zijn.
-private fun softmax(scores: DoubleArray): DoubleArray {
-    // De hoogste score eraf trekken verandert de kansen niet,
-    // maar voorkomt dat exp() te groot wordt.
-    val highest = scores.max()
-    val exponents = scores.map { exp(it - highest) }
-    val total = exponents.sum()
-
-    return exponents.map { it / total }.toDoubleArray()
+// Een model waarvan ook de gewichten aangepast kunnen worden. Alleen nodig om te trainen.
+interface TrainableModel : Model {
+    val embedding: Matrix // E: inputCount rijen x embeddingWidth kolommen
+    val output: Matrix    // W: embeddingWidth rijen x outputCount kolommen
 }
-
-// Hoe minder kans op het juiste antwoord, hoe hoger de straf.
-private fun loss(probabilities: DoubleArray, targetId: Int): Double =
-    -ln(probabilities[targetId])
