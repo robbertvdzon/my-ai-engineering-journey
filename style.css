@@ -33,3 +33,11 @@ header p{max-width:65ch}header h1{max-width:20ch}header .links a:first-child{bac
 .card{border-top:4px solid #e8ab57}.card p{color:#405e63}.grid+section,main>section+section{margin-top:24px}
 img{max-width:100%}nav{gap:12px 20px}article,header,aside,.card{overflow-wrap:anywhere}summary{cursor:pointer}section:target{outline-offset:4px}
 @media(max-width:680px){.grid{grid-template-columns:1fr}nav a:first-child{width:100%}header{background:#113f41}h1{overflow-wrap:anywhere}}
+#route,#projecten,#notities{margin-top:42px}
+.route,.lessons{list-style:none;padding:0}
+.route{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px}
+.route li{border-top:4px solid #c9dcd7;background:white;padding:14px 12px;border-radius:6px}
+.route li:first-child{border-color:#e8ab57;background:#fff2db}
+.route a{font-weight:650}.route span,.lessons span{display:block;color:#475f65;font-size:.9em}
+.lessons li{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid #d5dfda}
+.card:target{outline:3px solid #006c62}section,.card{scroll-margin-top:20px}
