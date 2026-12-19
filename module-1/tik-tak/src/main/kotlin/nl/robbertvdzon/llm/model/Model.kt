@@ -1,9 +1,7 @@
 package nl.robbertvdzon.llm.model
 
 import nl.robbertvdzon.llm.common.Example
-
-// Een tabel met getallen: matrix[rij][kolom].
-typealias Matrix = Array<DoubleArray>
+import nl.robbertvdzon.llm.common.Matrix
 
 // Wat je nodig hebt om een model te gebruiken.
 interface Model {

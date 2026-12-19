@@ -1,11 +1,11 @@
 package nl.robbertvdzon.llm.image
 
-// Een voorbeeld voor het model: de pixels rij voor rij, en het juiste antwoord.
-class ImageExample(val pixels: DoubleArray, val label: Int)
+import nl.robbertvdzon.llm.common.VectorExample
 
 // Zet tekeningen om naar getallen en weer terug.
 interface ImageData {
-    fun toExample(drawing: Drawing): ImageExample
+    // De pixels rij voor rij, met het label als juiste antwoord.
+    fun toExample(drawing: Drawing): VectorExample
 
     fun toRows(pixels: DoubleArray): List<String>
 }

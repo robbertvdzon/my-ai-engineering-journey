@@ -1,8 +1,8 @@
 package nl.robbertvdzon.llm.image.impl
 
+import nl.robbertvdzon.llm.common.VectorExample
 import nl.robbertvdzon.llm.image.Drawing
 import nl.robbertvdzon.llm.image.ImageData
-import nl.robbertvdzon.llm.image.ImageExample
 
 internal const val FILLED = '#'
 internal const val EMPTY = '.'
@@ -10,7 +10,7 @@ internal const val EMPTY = '.'
 class ImageDataService(private val width: Int, private val height: Int) : ImageData {
 
     // Rij voor rij, van links naar rechts: '#' wordt 1.0 en '.' wordt 0.0.
-    override fun toExample(drawing: Drawing): ImageExample {
+    override fun toExample(drawing: Drawing): VectorExample {
         require(drawing.rows.size == height && drawing.rows.all { it.length == width }) {
             "Tekening ${drawing.label} moet $width x $height zijn"
         }
@@ -19,7 +19,7 @@ class ImageDataService(private val width: Int, private val height: Int) : ImageD
             require(pixel == FILLED || pixel == EMPTY) { "Onbekend teken: $pixel" }
             if (pixel == FILLED) 1.0 else 0.0
         }
-        return ImageExample(pixels.toDoubleArray(), drawing.label)
+        return VectorExample(pixels.toDoubleArray(), drawing.label)
     }
 
     // Verdeel de getallen weer in rijen.

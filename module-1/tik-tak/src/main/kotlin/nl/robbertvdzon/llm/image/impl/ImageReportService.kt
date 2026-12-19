@@ -1,16 +1,20 @@
 package nl.robbertvdzon.llm.image.impl
 
+import kotlin.math.abs
 import nl.robbertvdzon.llm.common.Prediction
+import nl.robbertvdzon.llm.common.SlopeComparison
+import nl.robbertvdzon.llm.common.VectorExample
 import nl.robbertvdzon.llm.image.Drawing
 import nl.robbertvdzon.llm.image.ImageData
 import nl.robbertvdzon.llm.image.ImageDataset
 import nl.robbertvdzon.llm.image.ImageReport
+import nl.robbertvdzon.llm.model.NetworkModel
 
 class ImageReportService(private val data: ImageData) : ImageReport {
 
     override fun printRoundTrip(drawings: List<Drawing>, exampleLabel: Int) {
         for (drawing in drawings) {
-            val rebuilt = data.toRows(data.toExample(drawing).pixels)
+            val rebuilt = data.toRows(data.toExample(drawing).inputs)
             check(rebuilt == drawing.rows) { "Tekening ${drawing.label} komt niet gelijk terug" }
         }
         println("Alle ${drawings.size} tekeningen komen exact terug uit hun getallen.")
@@ -39,6 +43,23 @@ class ImageReportService(private val data: ImageData) : ImageReport {
         println("Loss: ${"%.4f".format(loss)}")
     }
 
+    override fun printSlopeComparisons(comparisons: List<SlopeComparison>) {
+        for ((name, measured, calculated) in comparisons) {
+            val difference = abs(measured - calculated)
+            println("$name")
+            println("  gemeten $measured, berekend $calculated, verschil $difference")
+            check(difference < 0.000001) { "Helling verschilt bij $name" }
+        }
+    }
+
+    override fun printScore(moment: String, model: NetworkModel, examples: List<VectorExample>) {
+        val predictions = examples.map { model.forward(it.inputs) to it.targetId }
+        val loss = predictions.map { (prediction, targetId) -> model.loss(prediction, targetId) }.average()
+        val correct = predictions.count { (prediction, targetId) -> prediction.predictedId == targetId }
+
+        println("$moment: loss ${"%.4f".format(loss)}, goed voorspeld $correct van ${examples.size}")
+    }
+
     // Het eerste voorbeeld is het origineel, de rest zijn de varianten.
     private fun printVariants(drawings: List<Drawing>) {
         println("\nCijfer ${drawings.first().label}: origineel en ${drawings.size - 1} varianten")
@@ -50,9 +71,9 @@ class ImageReportService(private val data: ImageData) : ImageReport {
     // Het origineel en de teruggebouwde versie naast elkaar.
     private fun printExample(drawing: Drawing) {
         val example = data.toExample(drawing)
-        val rebuilt = data.toRows(example.pixels)
+        val rebuilt = data.toRows(example.inputs)
 
-        println("\nLabel ${example.label}, ${example.pixels.size} pixelwaarden")
+        println("\nLabel ${example.targetId}, ${example.inputs.size} pixelwaarden")
         println("origineel   terug")
         drawing.rows.zip(rebuilt).forEach { (original, copy) ->
             println("${original.padEnd(12)}$copy")

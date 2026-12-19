@@ -1,12 +1,12 @@
 package nl.robbertvdzon.llm.model.impl
 
 import kotlin.random.Random
+import nl.robbertvdzon.llm.common.Matrix
 import nl.robbertvdzon.llm.common.ModelConfig
 import nl.robbertvdzon.llm.common.NetworkConfig
-import nl.robbertvdzon.llm.model.Matrix
 import nl.robbertvdzon.llm.model.ModelFactory
-import nl.robbertvdzon.llm.model.NetworkModel
 import nl.robbertvdzon.llm.model.TrainableModel
+import nl.robbertvdzon.llm.model.TrainableNetwork
 
 class ModelFactoryService : ModelFactory {
 
@@ -20,7 +20,7 @@ class ModelFactoryService : ModelFactory {
         )
     }
 
-    override fun randomNetwork(config: NetworkConfig, seed: Int): NetworkModel {
+    override fun randomNetwork(config: NetworkConfig, seed: Int): TrainableNetwork {
         val random = Random(seed)
 
         return NetworkModelService(

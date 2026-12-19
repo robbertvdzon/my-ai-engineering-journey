@@ -29,7 +29,7 @@ class ImageDatasetService(
 
     // Geen enkele pixelvector mag in meer dan een set zitten.
     private fun checkNoOverlap(dataset: ImageDataset) {
-        fun vectors(drawings: List<Drawing>) = drawings.map { data.toExample(it).pixels.toList() }.toSet()
+        fun vectors(drawings: List<Drawing>) = drawings.map { data.toExample(it).inputs.toList() }.toSet()
 
         val training = vectors(dataset.training)
         val validation = vectors(dataset.validation)

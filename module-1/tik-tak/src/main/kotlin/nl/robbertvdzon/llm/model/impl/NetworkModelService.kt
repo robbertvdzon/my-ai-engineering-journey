@@ -1,17 +1,17 @@
 package nl.robbertvdzon.llm.model.impl
 
 import nl.robbertvdzon.llm.common.Prediction
-import nl.robbertvdzon.llm.model.Matrix
-import nl.robbertvdzon.llm.model.NetworkModel
+import nl.robbertvdzon.llm.common.Matrix
+import nl.robbertvdzon.llm.model.TrainableNetwork
 import kotlin.math.max
 
 // weights[van][naar]: het gewicht van een invoer naar een neuron in de volgende laag.
 class NetworkModelService(
-    private val hiddenWeights: Matrix, // invoer x verborgen
-    private val hiddenBiases: DoubleArray,
-    private val outputWeights: Matrix, // verborgen x uitvoer
-    private val outputBiases: DoubleArray,
-) : NetworkModel {
+    override val hiddenWeights: Matrix, // invoer x verborgen
+    override val hiddenBiases: DoubleArray,
+    override val outputWeights: Matrix, // verborgen x uitvoer
+    override val outputBiases: DoubleArray,
+) : TrainableNetwork {
 
     override val weightCount = (hiddenWeights + outputWeights).sumOf { it.size }
     override val biasCount = hiddenBiases.size + outputBiases.size

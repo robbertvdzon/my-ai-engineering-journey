@@ -1,7 +1,7 @@
 package nl.robbertvdzon.llm.model.impl
 
 import nl.robbertvdzon.llm.common.Example
-import nl.robbertvdzon.llm.model.Matrix
+import nl.robbertvdzon.llm.common.Matrix
 import nl.robbertvdzon.llm.model.TrainableModel
 
 class ModelService constructor(

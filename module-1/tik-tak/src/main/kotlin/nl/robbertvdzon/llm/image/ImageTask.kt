@@ -10,4 +10,7 @@ interface ImageTask {
 
     // C3: laat een ongetraind model een tekening voorspellen.
     fun forwardPass(config: ImageTaskConfig)
+
+    // C4: controleer de hellingen en leer het model de originele tekeningen.
+    fun learn(config: ImageTaskConfig)
 }

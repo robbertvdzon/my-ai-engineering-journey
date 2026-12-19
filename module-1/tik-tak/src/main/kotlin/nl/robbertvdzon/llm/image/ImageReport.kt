@@ -1,6 +1,9 @@
 package nl.robbertvdzon.llm.image
 
 import nl.robbertvdzon.llm.common.Prediction
+import nl.robbertvdzon.llm.common.SlopeComparison
+import nl.robbertvdzon.llm.common.VectorExample
+import nl.robbertvdzon.llm.model.NetworkModel
 
 interface ImageReport {
     // Controleert dat iedere tekening exact terugkomt uit haar getallen en print er een.
@@ -11,4 +14,10 @@ interface ImageReport {
 
     // Print wat het model van een tekening met dit label maakt.
     fun printPrediction(label: Int, prediction: Prediction, loss: Double)
+
+    // Print de gemeten en berekende hellingen, en stopt bij een te groot verschil.
+    fun printSlopeComparisons(comparisons: List<SlopeComparison>)
+
+    // Print de gemiddelde loss en het aantal juiste voorspellingen.
+    fun printScore(moment: String, model: NetworkModel, examples: List<VectorExample>)
 }

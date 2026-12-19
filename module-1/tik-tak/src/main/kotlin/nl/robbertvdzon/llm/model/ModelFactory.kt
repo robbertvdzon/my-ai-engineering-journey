@@ -8,5 +8,5 @@ interface ModelFactory {
     fun random(config: ModelConfig, seed: Int): TrainableModel
 
     // Een nieuw netwerk met willekeurige gewichten en biases op 0.
-    fun randomNetwork(config: NetworkConfig, seed: Int): NetworkModel
+    fun randomNetwork(config: NetworkConfig, seed: Int): TrainableNetwork
 }
