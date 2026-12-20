@@ -1,0 +1,65 @@
+package nl.robbertvdzon.proeftuin
+
+import kotlin.time.measureTimedValue
+
+private val ollama = Ollama()
+
+fun main(args: Array<String>) {
+    when (val proef = args.firstOrNull() ?: "alles") {
+        "schemacheck" -> schemacheck()
+        "vergelijk" -> vergelijk()
+        "sampling" -> sampling()
+        "stream" -> stream()
+        "alles" -> { schemacheck(); vergelijk(); sampling(); stream() }
+        else -> println("Onbekende proef '$proef'. Kies: schemacheck, vergelijk, sampling, stream of alles.")
+    }
+}
+
+private fun run(label: String, test: Testmelding, inst: Instellingen) {
+    println("\n[$label] ${test.naam}: $inst")
+    try {
+        val (antwoord, duur) = measureTimedValue { ollama.chat(systeemprompt, test.tekst, inst) }
+        println("  uitvoer (${duur.inWholeMilliseconds} ms, ${antwoord.fragmenten} fragment(en), stop=${antwoord.stopreden}): " +
+            antwoord.inhoud.replace(Regex("\\s*\\n\\s*"), " "))
+        val extractie = valideer(antwoord)
+        val fouten = afwijkingen(extractie, test.verwacht)
+        println("  contract: GELDIG")
+        println("  applicatie: " + if (jaarStaatInMelding(extractie, test.tekst)) "GEACCEPTEERD" else "AFGEWEZEN, jaar staat niet in de melding")
+        println("  inhoud: " + if (fouten.isEmpty()) "JUIST" else "FOUT $fouten")
+    } catch (e: OngeldigeUitvoer) {
+        println("  contract: ONGELDIG (${e.message})")
+    }
+}
+
+/** Controleert of Ollama het format-veld echt afdwingt: de prompt weet niets van dit schema. */
+private fun schemacheck() {
+    val schema = mapOf(
+        "type" to "object",
+        "properties" to mapOf("controle" to mapOf("type" to "string", "enum" to listOf("schema-actief"))),
+        "required" to listOf("controle"),
+        "additionalProperties" to false,
+    )
+    val antwoord = ollama.chat("Antwoord in een korte zin.", "Hoe gaat het?", Instellingen(), schema)
+    val actief = runCatching { json.readTree(antwoord.inhoud)["controle"].asText() == "schema-actief" }.getOrDefault(false)
+    println("[schemacheck] schema wordt ${if (actief) "AFGEDWONGEN" else "GENEGEERD"}: ${antwoord.inhoud}")
+}
+
+private fun vergelijk() {
+    for (schema in listOf(false, true)) {
+        testmeldingen.forEach { run(if (schema) "met schema" else "zonder schema", it, Instellingen(schema = schema)) }
+    }
+}
+
+private fun sampling() {
+    val test = testmeldingen[1]
+    val basis = Instellingen(temperature = 1.0, topK = 40, topP = 0.95, seed = 42)
+    run("sampling basis", test, basis)
+    run("sampling top_k=3", test, basis.copy(topK = 3))
+    run("sampling top_p=0.5", test, basis.copy(topP = 0.5))
+}
+
+private fun stream() {
+    val test = testmeldingen[1]
+    run("streaming", test, Instellingen(stream = true))
+    run("streaming met tokenlimiet", test, Instellingen(stream = true, numPredict = 10))
+}
