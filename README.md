@@ -4,7 +4,7 @@
 
 Ik leg per opdracht de ontwerpkeuze, test, uitkomst en beperkingen vast zodra ik deze zelf heb onderzocht. Duinlijn is fictief.
 
-[Voortgang per module en les](https://robbertvdzon.github.io/my-ai-engineering-journey/#route) · [Projecten en opdrachten](https://robbertvdzon.github.io/my-ai-engineering-journey/#projecten) · [Technische aantekeningen](https://robbertvdzon.github.io/my-ai-engineering-journey/aantekeningen.html)
+[Voortgang per module en les](https://robbertvdzon.github.io/my-ai-engineering-journey/voortgang.html) · [Projecten en opdrachten](https://robbertvdzon.github.io/my-ai-engineering-journey/projecten.html) · [Technische aantekeningen](https://robbertvdzon.github.io/my-ai-engineering-journey/aantekeningen.html)
 
 ## Module 1 · Tik-Tak in Kotlin
 

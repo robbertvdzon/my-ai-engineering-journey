@@ -1,0 +1,17 @@
+
+table.plan{display:table;min-width:0;width:100%;table-layout:auto;border-collapse:collapse;font:inherit;font-size:.95rem;background:white;margin:1rem 0 2.5rem;color:#153437}
+.plan thead{display:table-header-group}.plan tbody{display:table-row-group}.plan tr{display:table-row;border:0}
+.plan th,.plan td{display:table-cell;text-align:left;padding:.64rem .8rem;vertical-align:top;border:0;border-bottom:1px solid #dfe9e5;background:transparent;color:inherit;overflow-wrap:anywhere}
+.plan th:first-child,.plan td:nth-child(2){white-space:nowrap;width:1%}.plan thead th{color:white;background:#103e40}
+.plan tr.part th{background:#dcece7;color:#125550;white-space:normal;padding:.85rem}
+.plan tbody th[scope]{font-variant-numeric:tabular-nums}.plan td:before{display:none}.plan .opdracht td:nth-child(2){color:#994408}.plan .quiz td:nth-child(2){color:#594076}.plan tr:target td{background:#fff1d2}
+.plan td:nth-child(4){color:#17665e;width:8rem}.plan a{font-weight:inherit;text-underline-offset:3px}
+@media(max-width:640px){table.plan{font-size:.8rem;line-height:1.45}.plan th,.plan td{padding:.52rem .28rem}.plan td:nth-child(4){width:4.7rem}}
+
+.route-title{font-size:2rem}.modules{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:0 0 2rem}
+.modules a{display:block;height:100%;padding:14px 12px;color:#153437;background:white;border:1px solid #cddcd7;border-radius:10px;font-weight:650;line-height:1.35;text-decoration:none;overflow-wrap:anywhere}
+.modules span{display:block;font-size:.8rem;margin-bottom:.6em;color:#44645f;font-weight:500}.modules a:hover{border-color:#146956}
+.modules a[aria-current]{background:#103e40;color:white}.modules a[aria-current] span{color:#ffd296}
+.pane[hidden]{display:none!important}.pane[id]{margin:0!important;padding:0!important;border:none!important}.pane h2{margin-top:8px}.pane .links{margin:18px 0}.legend{font-size:.87rem;color:#48635e}
+@media(max-width:1050px){.modules{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:610px){.modules{grid-template-columns:1fr 1fr;gap:5px;margin-bottom:1.25rem}.modules a{padding:7px 10px;font-size:.9rem}.modules span{font-size:.73rem;margin-bottom:.2em}}
