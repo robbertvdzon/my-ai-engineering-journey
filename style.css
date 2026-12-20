@@ -35,7 +35,7 @@ img{max-width:100%}nav{gap:12px 20px}article,header,aside,.card{overflow-wrap:an
 @media(max-width:680px){.grid{grid-template-columns:1fr}nav a:first-child{width:100%}header{background:#113f41}h1{overflow-wrap:anywhere}}
 #route,#projecten,#notities{margin-top:42px}
 .route,.lessons{list-style:none;padding:0}
-.route{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px}
+.route{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
 .route li{border-top:4px solid #c9dcd7;background:white;padding:14px 12px;border-radius:6px}
 .route li:first-child{border-color:#e8ab57;background:#fff2db}
 .route a{font-weight:650}.route span,.lessons span{display:block;color:#475f65;font-size:.9em}
@@ -82,5 +82,13 @@ main#notities{margin-top:20px}
 @media(max-width:960px){.now,.stages{grid-template-columns:1fr;gap:16px}}
 @media(max-width:530px){.now,.stage{padding:18px}.stage li{grid-template-columns:2.5em 1fr;gap:1px}.stage li strong{grid-column:2}.stage .done strong:before{content:"✓ "}.route{grid-template-columns:1fr 1fr}.route li{padding:9px;font-size:.88rem}}
 .route-jumps{margin-bottom:16px}
-.route-jumps a[href="#deel-3"]{background:#00695e;color:white}
+.route-jumps a[href="#deel-4"]{background:#00695e;color:white}
 .stage,.allmodules{scroll-margin-top:16px}
+
+#basis,#alle-modules,#module-1b{scroll-margin-top:16px}
+#module-1b{margin-top:24px}
+#module-1b h3{font-size:1.55rem}
+#route .route{margin:12px 0 26px}
+.route li:nth-child(2){border-color:#00695e;background:#e4f2ef}
+.route a{display:block}
+@media(min-width:681px) and (max-width:1120px){.route{grid-template-columns:repeat(4,1fr)}}
