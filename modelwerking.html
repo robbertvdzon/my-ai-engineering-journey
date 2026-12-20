@@ -1,0 +1,44 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Robbert van der Zon · Van prompt naar voorspelling</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="notities.css"></head><body id="top">
+<nav><a href="index.html">◒ Robbert van der Zon</a><a href="index.html#route">Voortgang</a><a href="index.html#projecten">Projecten en opdrachten</a><a aria-current="page" href="aantekeningen.html">Aantekeningen</a><a href="https://robbertvdzon.github.io/ai-engineering-course/">Naar de cursus →</a></nav><main class="journal" id="notities">
+<p><a href="aantekeningen.html">← Samenvatting van module 1</a></p><header><small>Module 1 · Onder de motorkap</small><h1>Van prompt naar voorspelling</h1><p>Waarom komt er na ‘tik’ een ‘tak’? Volg één bericht door de transformer die ik in Kotlin heb getraind.</p></header>
+<div class="story"><p>Mijn eerste model had acht gewichten. Deze transformer heeft er 616. De uitleg hieronder volgt de tweede versie. Kies een van de zeven invoeren die ik rechtstreeks met het opgeslagen model heb doorgerekend.</p></div>
+<section class="trace">
+<small>1 · Kies een bericht</small><div class="options" id="choices"></div>
+<div aria-live="polite">
+<h3>2 · Van woorden naar token-ID’s</h3>
+<p>De tokenizer splitst op spaties. In dit model vormt elk bekend woord één token. De server zet het beginteken vooraan en laat het eindteken weg, want we zoeken nog een vervolg.</p>
+<div class="tokens" id="tokens"></div>
+<p>De woordenschat heeft vijf posities. Naast tik (0) en tak (1) zijn er tekens voor begin (2), einde (3) en onbekend (4). Er passen acht tokens in de context, inclusief het beginteken.</p>
+<h3>3 · Elk ID kiest één rij in de embeddingmatrix</h3>
+<p id="embed"></p><div id="vec" class="vectors"></div>
+<p>Dit zijn acht aangeleerde getallen. Hetzelfde woord begint op elke positie met dezelfde vector. Het nummer van het token dient alleen om die rij op te zoeken.</p>
+<h3>4 · De eerdere woorden doen mee</h3>
+<p id="context"></p>
+<p>Attention vergelijkt voor elke positie een zoekvector (query) met de sleutels (keys) van de beschikbare posities. Die vergelijking bepaalt hoeveel van elke informatievector (value) meegaat. Positie-informatie helpt de volgorde te onderscheiden.</p>
+<p>Het model telt het resultaat op bij de oorspronkelijke vector. Een kleine netwerklaag verwerkt vervolgens iedere positie afzonderlijk. Zo kan hetzelfde woord aan het eind van twee verschillende zinnen een andere betekenis krijgen.</p>
+<h3>5 · Eén score per mogelijk vervolg</h3>
+<p>De uitvoermatrix maakt uit de laatste verwerkte vector vijf scores. Hieronder staan de ruwe scores (logits), afgerond op vier decimalen. De hoogste wint.</p>
+<div id="scores" class="scores"></div><p id="winner"></p></div>
+</section>
+<div class="story"><h2>Hoe zeker is ‘tak’?</h2><p>Bij <code>tik</code> liggen de scores voor tik en tak dicht bij elkaar. In de trainingsreeks <code>tik tik tak tak</code> kan die ene tik immers de eerste of de tweede zijn. Kies nu <code>tak tik</code>. Het laatste woord is hetzelfde, maar de eerdere tak verandert de voorspelling.</p>
+<p>Met softmax kun je scores in kansen omzetten. Voor deze demonstratie kiest mijn code direct de hoogste score. Dat levert dezelfde winnaar op.</p>
+<a class="branch" href="aantekeningen.html#resultaat"><strong>Bekijk het antwoord in Claude Code →</strong>De API stuurt het gekozen woord terug naar de gebruiker.</a>
+<a href="module-1/notities/tik-tak.html">Zelf met een kleiner rekenvoorbeeld en trainingsrondes oefenen →</a></div>
+<script>
+const cases=[{"prompt": "tik", "ids": [2, 0], "scores": [4.3582, 4.3898, -3.9508, -4.7186, -4.3501], "word": "tak"}, {"prompt": "tik tik", "ids": [2, 0, 0], "scores": [4.0116, 4.7954, -4.0327, -4.6099, -4.3786], "word": "tak"}, {"prompt": "tik tak", "ids": [2, 0, 1], "scores": [-2.543, 7.6195, -2.0282, -0.827, -2.2057], "word": "tak"}, {"prompt": "tik tik tik tak", "ids": [2, 0, 0, 0, 1], "scores": [-0.6332, 7.4752, -2.6101, -2.416, -2.8866], "word": "tak"}, {"prompt": "tak tak", "ids": [2, 1, 1], "scores": [4.8247, 4.1301, -4.7786, -4.3372, -4.8947], "word": "tik"}, {"prompt": "tak tik", "ids": [2, 1, 0], "scores": [7.2607, -2.0453, -4.5672, -2.4973, -4.4796], "word": "tik"}, {"prompt": "tik tik tak", "ids": [2, 0, 0, 1], "scores": [-0.9222, 7.543, -2.5211, -2.2318, -2.7712], "word": "tak"}], vectors=[[0.052, 0.037, 0.225, 0.34, -0.188, -0.389, -0.191, -0.432], [0.058, -0.209, 0.315, 0.138, -0.06, -0.092, -0.045, -0.075]]
+const words=['tik','tak','begin','einde','onbekend']
+const el=id=>document.getElementById(id)
+function show(n){
+ const {ids,scores,word}=cases[n],last=ids[ids.length-1]
+ Array.from(el('choices').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===n))
+ el('tokens').innerHTML=ids.map(id=>'<span>'+words[id]+' → '+id+'</span>').join('')
+ el('embed').textContent='Voor het laatste woord ‘'+words[last]+'’ pakt het model rij '+last+'. Dit zijn de waarden, afgerond op drie decimalen.'
+ el('vec').innerHTML=vectors[last].map(x=>'<span>'+x.toFixed(3).replace('.',',')+'</span>').join('')
+ el('context').textContent='De laatste positie kan hier '+ids.length+' posities meewegen, inclusief zichzelf en het beginteken.'
+ el('scores').innerHTML=scores.map((x,i)=>'<div class="'+(words[i]===word?'best':'')+'"><b>'+words[i]+'</b>'+x.toFixed(4).replace('.',',')+'</div>').join('')
+ el('winner').innerHTML='Voorspelling voor <code>'+cases[n].prompt+'</code> → <strong>'+word+'</strong>'
+}
+cases.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c.prompt;b.onclick=()=>show(i);el('choices').append(b)})
+show(0)
+</script></main>
+<footer><a href="https://github.com/robbertvdzon/my-ai-engineering-journey">Bekijk op GitHub</a><a href="#top">Terug naar boven ↑</a></footer></body></html>

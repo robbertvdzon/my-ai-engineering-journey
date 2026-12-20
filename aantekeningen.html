@@ -1,8 +1,30 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Robbert van der Zon · Aantekeningen</title><link rel="stylesheet" href="style.css"></head><body id="top">
-<nav><a href="index.html">◒ Robbert van der Zon</a><a href="index.html#route">Voortgang</a><a href="index.html#projecten">Projecten en opdrachten</a><a aria-current="page" href="aantekeningen.html">Aantekeningen</a><a href="https://robbertvdzon.github.io/ai-engineering-course/">Naar de cursus →</a></nav><main id="notities">
-<small>Module 1 · Taalmodellen en klantmails</small>
-<h1>Aantekeningen</h1>
-<div class="grid resources" id="tik-tak-notities">
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Robbert van der Zon · Aantekeningen</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="notities.css"></head><body id="top">
+<nav><a href="index.html">◒ Robbert van der Zon</a><a href="index.html#route">Voortgang</a><a href="index.html#projecten">Projecten en opdrachten</a><a aria-current="page" href="aantekeningen.html">Aantekeningen</a><a href="https://robbertvdzon.github.io/ai-engineering-course/">Naar de cursus →</a></nav><main class="journal" id="notities">
+<header><small>Aantekeningen · Module 1</small><h1>Hoe ik Tik-Tak liet antwoorden in Claude Code</h1>
+<p>Ik typte één woord, ‘tik’, en kreeg ‘tak’ terug. Achter dat ene woord zat mijn eigen taalmodel, getraind in Kotlin en bereikbaar via een lokale API.</p></header>
+<div class="tabs"><a href="#resultaat">Claude Code bekijken ↓</a><a href="modelwerking.html">Van prompt naar voorspelling</a><a href="cijfers.html">Cijfers herkennen</a><a href="#naslag">Pdf’s en notities</a></div>
+<div class="story">
+<small>De vraag waarmee ik begon</small>
+<h2>Wanneer is een vaste regel genoeg?</h2>
+<p>“Kan ik mijn huur verlengen?” en “Verleng mijn huur” lijken bijna dezelfde mail. Bij de eerste wil de klant uitleg. Bij de tweede moet iemand een wijziging beoordelen. Voor het fictieve verhuurbedrijf Duinlijn vergeleek ik een beslisregel met een taalmodel dat de mail naar de juiste plek moest sturen.</p>
+<p>Op acht ontwikkelmails koos de regel acht keer de bedoelde route en het taalmodel zeven keer. Zo’n kleine proef zegt weinig over alle toekomstige mails. Eén fout wilde ik vooral zichtbaar maken. Hoe vaak zou een verzoek om iets te wijzigen eindigen bij een assistent die alleen informatie mag geven?</p>
+<p>Om te begrijpen hoe een model eigenlijk tot een keuze komt, begon ik opnieuw met de kleinst mogelijke woordenschat die ik interessant vond.</p>
+<h2>Twee woorden, acht gewichten</h2>
+<p>Uit <code>tik tak tik</code> haalde ik twee voorbeelden. Na <em>tik</em> wil ik <em>tak</em> en na <em>tak</em> wil ik <em>tik</em>. Mijn eerste model keek steeds één woord terug. Vier getallen beschreven de twee woorden en vier andere bepaalden hoe zwaar die getallen meetelden voor de volgende keuze.</p>
+<p>Eerst vulde ik de getallen zelf in. Daarna begon ik met willekeurige waarden. De <em>loss</em> gaf aan hoe slecht het model het gewenste vervolg voorspelde. Ik veranderde telkens één gewicht een klein beetje en keek wat er gebeurde. Zo kon ik controleren of backpropagation, de berekening die alle gewichten tegelijk een richting geeft, klopte.</p>
+<p>Na 1.000 trainingsrondes daalde de loss van 0,6932 naar 0,00095. Het model had de afwisseling geleerd. Toen veranderde ik de spelregel.</p>
+<a class="branch" href="cijfers.html"><small>Uitstapje · Beeldherkenning</small><strong>Wat als ik 35 pixels invoer in plaats van een woord? →</strong>Van mijn eigen getekende nul naar 10.000 handgeschreven testcijfers. Bekijk het lokale dashboard.</a>
+<h2>Waarom één woord terugkijken te weinig is</h2>
+<p>In het herhalende patroon <code>tik tik tak tak</code> kan er na <em>tik</em> zowel <em>tik</em> als <em>tak</em> komen. De eerste tik en de tweede tik zijn voor het oorspronkelijke model precies dezelfde invoer. Ook na duizend extra rondes ontbreekt het onderscheid.</p>
+<p>Met twee woorden lukt het wel. Na <code>tak tik</code> volgt <code>tik</code>. Na <code>tik tik</code> volgt <code>tak</code>. Dat werd mijn volgende experiment. Ik bouwde een kleine transformer die met attention eerdere posities kan meewegen. Tijdens het trainen schermde ik latere woorden af, anders kon het model het antwoord al zien.</p>
+<a class="branch" href="modelwerking.html"><small>Uitstapje · De berekening</small><strong>Volg ‘tik’ van tekst tot voorspelling →</strong>Wissel tussen echte testinvoeren en vergelijk token-ID’s, vectoren en scores uit mijn getrainde model.</a>
+<section id="resultaat"><small>Het eindresultaat · Tik-Tak</small><h2>Mijn eigen model in Claude Code</h2>
+<p>Ik sloeg de getrainde gewichten en de woordenschat op. Mijn Kotlin-server laadt die bij het opstarten. Voor Claude Code voegde ik een route toe die de berichten van de Anthropic Messages API leest en de tekst uit het laatste gebruikersbericht haalt.</p>
+<p>Met <code>tiktak</code> als model houdt de server alleen de woorden <em>tik</em> en <em>tak</em> over. Het model voorspelt één token. De server verpakt het antwoord in JSON of stuurt het in delen terug. Claude Code toont het resultaat.</p></section></div>
+<figure class="terminal"><a href="module-1/notities/claude-tiktak.png"><img src="module-1/notities/claude-tiktak.png" alt="Claude Code met model tiktak. Zowel tik als tik tik tik tak levert tak op."></a><figcaption>Mijn twee proeven in Claude Code. De tweede invoer wijkt af van het trainingspatroon. De uitkomst laat zien wat het model voorspelt, ook als ik een extra ‘tik’ invoer.</figcaption></figure>
+<details><summary>Bekijk de modelkeuze in Claude Code</summary><figure class="terminal"><a href="module-1/notities/modelkeuze.png"><img src="module-1/notities/modelkeuze.png" alt="Het vinkje bij tiktak in het modelmenu van Claude Code."></a><figcaption>In de modelkeuze staat tiktak aangevinkt als eigen model.</figcaption></figure></details>
+<div class="story"><h2>Terug naar de klantmail</h2><p>Een model kiest ook bij twijfel een winnaar als ik altijd de hoogste score neem. Dat zag ik bij ‘tik’, waar de twee scores bijna gelijk waren. Voor Duinlijn wil ik daarom apart testen wanneer de assistent beter om uitleg kan vragen of een medewerker moet inschakelen. Dat hoort bij het eindadvies.</p></div>
+<h2 id="naslag">Zelf proberen en teruglezen</h2><div class="grid resources" id="tik-tak-notities">
 <header><small>Interactieve training</small><h2>Tik-Tak</h2>
 <p>Volg de berekening van vier componenten naar twee scores. Bekijk daarna per ronde hoe de gewichten veranderen.</p>
 <a class="open-training" href="module-1/notities/tik-tak.html">Open de training →</a></header>
@@ -10,7 +32,8 @@
 <a class="card" href="module-1/notities/Van-prompt-tot-antwoord-uitgebreid.pdf"><small>PDF · Model en software</small><h3>Van prompt tot antwoord</h3>Hoe Claude Code, Ollama en een taalmodel samenwerken.<br><strong>Open pdf →</strong></a>
 <a class="card" href="module-1/notities/Taalmodel-met-acht-gewichten.pdf"><small>PDF · Kotlin</small><h3>Een taalmodel met acht gewichten</h3>Reken de voorspelling van het oorspronkelijke Tik-Tak-model zelf uit.<br><strong>Open pdf →</strong></a>
 </div></div>
-<section class="lesson-notes"><h2>Lesnotities · Duinlijn</h2>
+
+<details id="archief"><summary>Alle lesnotities en meetresultaten van module 1</summary><section class="lesson-notes"><h2>Lesnotities · Duinlijn</h2>
 <article><small>Vooraf · Onderzoeksvraag</small><h3>Wanneer is een eenvoudige regel genoeg?</h3><p>“Kan ik mijn huur verlengen?” en “Verleng mijn huur” gebruiken bijna dezelfde woorden. De eerste klant vraagt om uitleg. De tweede vraagt om een contractwijziging. Ik wil onderzoeken of een taalmodel dat verschil beter herkent dan een vaste regel.</p><p>Bij mijn eerste proef wil ik apart tellen hoe vaak een wijziging bij de antwoordfunctie terechtkomt. Dat risico kan in één totaalscore uit beeld verdwijnen.</p><a href="https://robbertvdzon.github.io/ai-engineering-course/module-1.html">Bekijk de eerste opdracht →</a></article>
 <article id="intake-en-contractwijziging"><small>Module 1 · Les 1.1</small><h3>Een route kiezen voor een klantmail</h3><p>De intake van Duinlijn kiest één vervolgstap uit drie routes. Een informatievraag kan naar een zoekfunctie, een wijzigingsverzoek gaat naar een medewerker en een onduidelijke mail vraagt om verduidelijking. Zoeken haalt bestaande feiten op. Generatie kan die feiten verwoorden. Een contractwijziging is een aparte systeemactie waarover een medewerker beslist.</p><p>De bedoeling van de klant en de vervolgstap kunnen uiteenlopen. Een vraag over de retourdatum blijft een informatievraag. Als de intake de bijbehorende boeking niet kan vaststellen, vraagt ze eerst om het boekingsnummer.</p><p>Bij “Kunnen jullie daar iets mee?” zonder eerdere mail ontbreekt de bedoeling zelf. De intake vraagt dan waar “daar” naar verwijst en wat de klant wil dat Duinlijn doet.</p><p><strong>Beslisregel.</strong> Stuur een wijzigingsverzoek naar een bevoegde medewerker, ook als de mail daarnaast een informatievraag bevat. Zoek bij een gewone vraag het antwoord op als de benodigde gegevens beschikbaar zijn. Vraag gericht om verduidelijking als de bedoeling of benodigde gegevens ontbreken.</p><p>De regel is uitgewerkt met B01–B03 en een gecombineerde mail over de prijs en het regelen van een extra huurdag. In les 1.2 wordt de regel de nulmeting op B01–B08.</p><a href="https://robbertvdzon.github.io/ai-engineering-course/lessen-1.html#les1">Bekijk les 1.1 →</a></article>
 <article id="nulmeting"><small>Module 1 · Les 1.2</small><h3>Een beslisregel als nulmeting</h3><p>Leg de versie en voorspellingen voor fictieve ontwikkelmails vast vóór de referentiecontrole. Houd eindmails apart om wijzigingen aan de regel onafhankelijk te kunnen beoordelen.</p></article>
@@ -30,5 +53,16 @@
 <article id="project-c6"><small>Module 1 · C6</small><h3>Een lokaal dashboard voor cijferherkenning</h3><p>Tekenen, voorspellen en trainen zitten in één browserinterface. De training kan na een hele epoch pauzeren en vanaf dezelfde gewichten doorgaan. Het dashboard toont trainings- en validatiematen en een gewichtenraster per verborgen neuron. Na opslaan, resetten en laden bleven alle tien kansen voor dezelfde tekening exact gelijk.</p></article>
 <article id="project-c7"><small>Module 1 · C7</small><h3>Cijferherkenning op MNIST</h3><p>Het Kotlin-model leerde vijf epochs op 5.000 trainingsbeelden met batches van 64, leertempo 0,1 en seed 42. De officiële test gaf <strong>8.808 van 10.000</strong> juiste voorspellingen (88,08%), met loss 0,3979. Voorbeelden van verwisselingen waren 5 → 6, 4 → 6 en 1 → 3.</p><p>De browserproef bevestigde voorspellingen in zowel de 5 × 7-modus als de 28 × 28-modus. Tik-Tak bleef 4 van 4 voorspellen op zijn vier trainingsvoorbeelden.</p></article>
 </section>
-</main>
+</details>
+<script>
+function leesNotitie(){
+ const doel=document.getElementById(location.hash.slice(1))
+ if(doel && doel.closest('#archief')){
+  document.getElementById('archief').open=true
+  doel.scrollIntoView()
+ }
+}
+window.addEventListener('hashchange',leesNotitie)
+leesNotitie()
+</script></main>
 <footer><a href="https://github.com/robbertvdzon/my-ai-engineering-journey">Bekijk op GitHub</a><a href="#top">Terug naar boven ↑</a></footer></body></html>
