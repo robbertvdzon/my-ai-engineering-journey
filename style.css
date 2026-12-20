@@ -85,9 +85,9 @@ main#notities{margin-top:20px}
 .route-jumps a[href="#deel-4"]{background:#00695e;color:white}
 .stage,.allmodules{scroll-margin-top:16px}
 
-#basis,#alle-modules,#module-1b{scroll-margin-top:16px}
-#module-1b{margin-top:24px}
-#module-1b h3{font-size:1.55rem}
+#basis,#alle-modules,#module-2{scroll-margin-top:16px}
+#module-2{margin-top:48px;border-top:2px solid #00695e;padding-top:32px}
+#basis h2,#module-2 h2{margin-top:8px}
 #route .route{margin:12px 0 26px}
 .route li:nth-child(2){border-color:#00695e;background:#e4f2ef}
 .route a{display:block}
