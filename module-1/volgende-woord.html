@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><title>Het volgende woord voorspellen</title>
+<style>
+ body{font:15px/1.5 system-ui,sans-serif;margin:0 auto;max-width:720px;padding:16px;background:#fff;color:#1d1d1b}
+ h1{font-size:20px} h2{font-size:16px;margin:28px 0 4px} p{margin:4px 0 8px;color:#444}
+ button{font:inherit;padding:4px 12px;margin:0 4px 4px 0;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer}
+ .scroll{overflow-x:auto;display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+ table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:12px}
+ td,th{border:1px solid #ddd;padding:2px 7px;text-align:right} th{background:#f6f6f4;font-weight:400;color:#555}
+ caption{font-size:12px;color:#555;text-align:left;padding-bottom:2px}
+ .used td,.used th{font-weight:600;color:#000}
+ .words{font-size:18px;margin:8px 0}
+ .words span{border:1px solid #888;border-radius:6px;padding:2px 10px;margin-right:6px}
+ .bar{display:grid;grid-template-columns:70px 1fr 60px;gap:8px;align-items:center}
+ .bar div div{height:12px;background:#257de0;border-radius:3px}
+ .sum{font:12px ui-monospace,monospace;background:#f6f6f4;padding:8px;border-radius:6px;white-space:pre-wrap;margin-top:8px}
+</style></head><body>
+<h1>Het volgende woord voorspellen</h1>
+<p>Vocabulaire van 5 woorden, een zin van 1 tot 4 woorden. Klik woorden aan.</p>
+<div id="add"></div>
+<div><button id="back">Laatste woord weg</button> <button id="clear">Leeg</button></div>
+<div id="examples"></div>
+<div class="words" id="sentence"></div>
+
+<h2>1. Ieder woord zijn rij uit E</h2>
+<p>E heeft een rij per woord in de vocabulaire: 5 × 4. Meer woorden in de zin betekent meer rijen ophalen, E zelf verandert niet.</p>
+<div class="scroll" id="s1"></div>
+
+<h2>2. Positie erbij optellen</h2>
+<p>x = rij uit E + rij uit P. Zonder P weet het model niet in welke volgorde de woorden staan.</p>
+<div class="scroll" id="s2"></div>
+
+<h2>3. Attention: welke woorden zijn belangrijk?</h2>
+<p>Het laatste woord stelt een vraag: q = x<sub>laatste</sub> × Q. Ieder woord heeft een sleutel: k = x × K. Hoe beter q en k bij elkaar passen, hoe hoger de score. Softmax maakt er gewichten van die samen 100% zijn.</p>
+<div class="scroll" id="s3"></div>
+<div id="att"></div>
+
+<h2>4. Mengen tot één rij</h2>
+<p>Ieder woord telt mee volgens zijn gewicht. Of je nu 1 of 4 woorden hebt: er komt altijd één rij van 4 getallen uit.</p>
+<div class="sum" id="mix"></div>
+
+<h2>5. Door W naar 5 scores</h2>
+<p>scores = mix × W + b, daarna softmax.</p>
+<div class="scroll" id="s5"></div>
+<div id="probs"></div>
+
+<h2>Waarop is het getraind?</h2>
+<p>Op de zinnen <em>de kat slaapt de hond blaft</em> en <em>de hond blaft de kat slaapt</em>, in stukjes van 1 tot 4 woorden. Na alleen <em>de</em> kan het niet weten of er <em>kat</em> of <em>hond</em> komt, dus 50/50. Andere volgordes heeft het nooit gezien: daar is het antwoord een gok.</p>
+<h2>Wat een echt taalmodel anders doet</h2>
+<p>Het heeft een veel grotere vocabulaire en veel langere rijen, een derde matrix V bij attention, een klein netwerk met ReLU achter de attention, en het herhaalt dat tientallen lagen.</p>
+
+<script>
+const M = {"E":[[-1.262,-0.266,-1.031,-2.021],[-2.383,0.963,-0.105,1.623],[1.97,1.436,1.245,-1.449],[0.633,-2.286,-2.196,3.62],[1.73,-0.777,3.092,-2.501]],"P":[[-1.271,0.219,-0.705,-1.072],[0.109,1.164,0.957,1.094],[1.22,-1.93,1.198,0.383],[-0.491,-0.294,-0.981,-1.912]],"Q":[[0.859,0.058,0.743,0.24],[-0.812,0.429,-0.259,0.268],[-0.174,-0.018,0.741,-0.389],[-0.103,0.274,-0.758,0.406]],"K":[[0.349,-0.396,0.892,-0.18],[-0.935,0.497,0.569,0.542],[-0.8,0.415,0.08,0.386],[-0.095,0.149,-0.43,0.33]],"W":[[2.04,-1.041,-1.997,-2.192,1.337],[-1.576,0.732,-1.268,1.813,2.674],[1.608,0.413,-3.17,0.691,1.261],[2.115,-2.331,0.445,1.922,0.575]],"b":[[-0.998,0.025,-0.108,0.419,-0.184]],"V":["de","kat","hond","slaapt","blaft"],"examples":[[[0],1],[[0],2],[[0,1],3],[[0,1,3],0],[[0,1,3,0],2],[[0,2],4],[[0,2,4],0],[[0,2,4,0],1]]};
+const V = M.V, D = 4;
+let ids = [0, 1];
+const f = v => v.toFixed(2);
+const col = v => v > 0 ? `rgba(244,114,48,${Math.min(Math.abs(v)/3,.7)})` : `rgba(37,125,224,${Math.min(Math.abs(v)/3,.7)})`;
+const vm = (v, m) => m[0].map((_, j) => v.reduce((s, x, i) => s + x * m[i][j], 0));
+const softmax = s => { const e = s.map(x => Math.exp(x - Math.max(...s))); const t = e.reduce((a, b) => a + b); return e.map(x => x / t); };
+function table(title, rowNames, rows, colNames, used = []) {
+  return `<table><caption>${title}</caption><tr><th></th>${(colNames || rows[0].map((_, i) => i)).map(c => `<th>${c}</th>`).join('')}</tr>`
+    + rows.map((r, i) => `<tr class="${used.includes(i) ? 'used' : ''}"><th>${rowNames[i]}</th>${r.map(v => `<td style="background:${col(v)}">${f(v)}</td>`).join('')}</tr>`).join('') + '</table>';
+}
+function draw() {
+  const names = ids.map(i => V[i]);
+  sentence.innerHTML = ids.length ? names.map(n => `<span>${n}</span>`).join('') + '<span>?</span>' : 'Kies eerst een woord.';
+  const e = ids.map(i => M.E[i]);
+  const x = e.map((r, p) => r.map((v, j) => v + M.P[p][j]));
+  s1.innerHTML = table('E (5 × 4)', V, M.E, null, ids) + (ids.length ? table(`opgehaald (${ids.length} × 4)`, names, e) : '');
+  s2.innerHTML = table('P (4 × 4), een rij per positie', [1,2,3,4].map(p => 'positie ' + p), M.P, null, ids.map((_, i) => i)) + (ids.length ? table(`x (${ids.length} × 4)`, names, x) : '');
+  s3.innerHTML = table('Q (4 × 4)', [0,1,2,3], M.Q) + table('K (4 × 4)', [0,1,2,3], M.K);
+  if (!ids.length) { att.innerHTML = mix.textContent = s5.innerHTML = probs.innerHTML = ''; return; }
+  const q = vm(x[x.length - 1], M.Q);
+  const keys = x.map(r => vm(r, M.K));
+  const scores = keys.map(k => k.reduce((s, v, j) => s + v * q[j], 0) / Math.sqrt(D));
+  const a = softmax(scores);
+  att.innerHTML = `<p>q (van "${names[names.length - 1]}") = [ ${q.map(f).join('  ')} ]</p>`
+    + `<div class="scroll">${table('sleutels k', names, keys)}${table('score = q · k / √4', names, scores.map(s => [s]), ['score'])}</div>`
+    + names.map((n, i) => `<div class="bar"><span>${n}</span><div><div style="width:${a[i]*100}%"></div></div><span>${(a[i]*100).toFixed(0)}%</span></div>`).join('');
+  const m = x[0].map((_, j) => x.reduce((s, r, i) => s + a[i] * r[j], 0));
+  mix.textContent = 'mix = ' + names.map((n, i) => `${f(a[i])} × x(${n})`).join(' + ') + `\n    = [ ${m.map(f).join('  ')} ]`;
+  const out = vm(m, M.W).map((v, i) => v + M.b[0][i]);
+  const p = softmax(out);
+  s5.innerHTML = table('W (4 × 5)', [0,1,2,3], M.W, V) + table('scores', ['score'], [out], V);
+  probs.innerHTML = '<p>Kans op het volgende woord:</p>' + V.map((n, i) => `<div class="bar"><span>${n}</span><div><div style="width:${p[i]*100}%"></div></div><span>${(p[i]*100).toFixed(1)}%</span></div>`).join('');
+}
+function button(parent, text, onclick) { const b = document.createElement('button'); b.textContent = text; b.onclick = onclick; parent.append(b); }
+V.forEach((w, i) => button(add, '+ ' + w, () => { if (ids.length < 4) ids.push(i); draw(); }));
+examples.append('Voorbeelden: ');
+['de', 'de kat', 'de hond', 'de kat slaapt', 'de kat slaapt de', 'de hond blaft de'].forEach(s => button(examples, s, () => { ids = s.split(' ').map(w => V.indexOf(w)); draw(); }));
+back.onclick = () => { ids.pop(); draw(); };
+clear.onclick = () => { ids = []; draw(); };
+draw();
+</script></body></html>

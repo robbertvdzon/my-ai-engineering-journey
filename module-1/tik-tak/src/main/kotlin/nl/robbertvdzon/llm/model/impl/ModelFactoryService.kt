@@ -20,6 +20,8 @@ class ModelFactoryService : ModelFactory {
         )
     }
 
+    override fun model(embedding: Matrix, output: Matrix): TrainableModel = ModelService(embedding, output)
+
     override fun randomNetwork(config: NetworkConfig, seed: Int): TrainableNetwork {
         val random = Random(seed)
 

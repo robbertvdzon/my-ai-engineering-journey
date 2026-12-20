@@ -22,7 +22,7 @@ class ModelService constructor(
         examples.map { crossEntropy(probabilities(it.inputId), it.targetId) }.average()
 
     // Een score per mogelijk antwoord: de rij van E bij deze invoer, maal W.
-    private fun scores(inputId: Int): DoubleArray {
+    override fun scores(inputId: Int): DoubleArray {
         val inputEmbedding = embedding[inputId]
 
         return DoubleArray(outputCount) { outputId ->

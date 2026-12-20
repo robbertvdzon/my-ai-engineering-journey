@@ -8,6 +8,9 @@ interface ModelFactory {
     // Een nieuw model met willekeurige gewichten. Zelfde seed, zelfde gewichten.
     fun random(config: ModelConfig, seed: Int): TrainableModel
 
+    // Een model met bestaande gewichten.
+    fun model(embedding: Matrix, output: Matrix): TrainableModel
+
     // Een nieuw netwerk met willekeurige gewichten en biases op 0.
     fun randomNetwork(config: NetworkConfig, seed: Int): TrainableNetwork
 

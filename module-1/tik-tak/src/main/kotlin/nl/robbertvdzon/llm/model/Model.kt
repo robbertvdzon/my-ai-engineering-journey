@@ -5,6 +5,9 @@ import nl.robbertvdzon.llm.common.Matrix
 
 // Wat je nodig hebt om een model te gebruiken.
 interface Model {
+    // Een score per antwoord, nog voor softmax.
+    fun scores(inputId: Int): DoubleArray
+
     // De kans op ieder antwoord.
     fun probabilities(inputId: Int): DoubleArray
 
