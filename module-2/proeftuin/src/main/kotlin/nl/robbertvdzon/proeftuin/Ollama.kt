@@ -1,5 +1,6 @@
 package nl.robbertvdzon.proeftuin
 
+import java.io.UncheckedIOException
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -78,7 +79,12 @@ class Ollama(private val model: String = "qwen3.5:9b", private val basis: String
             if (reactie.statusCode() != 200) {
                 throw OngeldigeUitvoer("HTTP ${reactie.statusCode()}: ${regels.asSequence().joinToString(" ")}")
             }
-            voegSamen(regels.asSequence())
+            try {
+                voegSamen(regels.asSequence())
+            } catch (e: UncheckedIOException) {
+                // De HTTP-client meldt een weggevallen verbinding tijdens het lezen van de regels zo.
+                throw OngeldigeUitvoer("onvolledig: verbinding verbroken tijdens het lezen (${e.cause?.message})")
+            }
         }
     }
 }

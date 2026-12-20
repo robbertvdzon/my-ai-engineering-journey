@@ -15,10 +15,10 @@ fun main(args: Array<String>) {
     }
 }
 
-private fun run(label: String, test: Testmelding, inst: Instellingen) {
+internal fun run(label: String, test: Testmelding, inst: Instellingen, client: Ollama = ollama) {
     println("\n[$label] ${test.naam}: $inst")
     try {
-        val (antwoord, duur) = measureTimedValue { ollama.chat(systeemprompt, test.tekst, inst) }
+        val (antwoord, duur) = measureTimedValue { client.chat(systeemprompt, test.tekst, inst) }
         println("  uitvoer (${duur.inWholeMilliseconds} ms, ${antwoord.fragmenten} fragment(en), stop=${antwoord.stopreden}): " +
             antwoord.inhoud.replace(Regex("\\s*\\n\\s*"), " "))
         val extractie = valideer(antwoord)
