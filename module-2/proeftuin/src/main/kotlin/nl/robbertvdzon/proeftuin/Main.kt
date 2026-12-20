@@ -2,16 +2,18 @@ package nl.robbertvdzon.proeftuin
 
 import kotlin.time.measureTimedValue
 
-private val ollama = Ollama()
+private var ollama = Ollama()
 
 fun main(args: Array<String>) {
+    args.getOrNull(1)?.let { ollama = Ollama(model = it) }
     when (val proef = args.firstOrNull() ?: "alles") {
+        "meet" -> meet(ollama)
         "schemacheck" -> schemacheck()
         "vergelijk" -> vergelijk()
         "sampling" -> sampling()
         "stream" -> stream()
         "alles" -> { schemacheck(); vergelijk(); sampling(); stream() }
-        else -> println("Onbekende proef '$proef'. Kies: schemacheck, vergelijk, sampling, stream of alles.")
+        else -> println("Onbekende proef '$proef'. Kies: schemacheck, vergelijk, sampling, stream, meet of alles (optioneel gevolgd door een modeltag).")
     }
 }
 

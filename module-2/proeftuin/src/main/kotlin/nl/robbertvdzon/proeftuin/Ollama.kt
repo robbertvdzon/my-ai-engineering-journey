@@ -18,7 +18,24 @@ data class Instellingen(
     val numPredict: Int = 128,
 )
 
-data class Antwoord(val inhoud: String, val klaar: Boolean, val stopreden: String?, val fragmenten: Int)
+data class Antwoord(
+    val inhoud: String,
+    val klaar: Boolean,
+    val stopreden: String?,
+    val fragmenten: Int,
+    val meetvelden: Meetvelden = Meetvelden(),
+)
+
+/** Tellers en tijden uit het slotbericht van Ollama; duren in nanoseconden. */
+data class Meetvelden(
+    val laadNs: Long = 0,
+    val promptTokens: Int = 0,
+    val promptUitCache: Int = 0,
+    val uitvoerTokens: Int = 0,
+    val generatieNs: Long = 0,
+) {
+    val tokensPerSeconde get() = if (generatieNs == 0L) 0.0 else uitvoerTokens * 1e9 / generatieNs
+}
 
 /**
  * Voegt de protocolberichten samen. Bij stream=false is dat er precies een.
@@ -29,6 +46,7 @@ fun voegSamen(regels: Sequence<String>): Antwoord {
     var klaar = false
     var stopreden: String? = null
     var fragmenten = 0
+    var meetvelden = Meetvelden()
     for (regel in regels.filter { it.isNotBlank() }) {
         val bericht = json.readTree(regel)
         bericht["error"]?.let { throw OngeldigeUitvoer("fout van Ollama: ${it.asText()}") }
@@ -38,9 +56,16 @@ fun voegSamen(regels: Sequence<String>): Antwoord {
         if (bericht.path("done").asBoolean(false)) {
             klaar = true
             stopreden = bericht.path("done_reason").asText(null)
+            meetvelden = Meetvelden(
+                bericht.path("load_duration").asLong(),
+                bericht.path("prompt_eval_count").asInt(),
+                bericht.path("prompt_eval_cached_count").asInt(),
+                bericht.path("eval_count").asInt(),
+                bericht.path("eval_duration").asLong(),
+            )
         }
     }
-    return Antwoord(inhoud.toString(), klaar, stopreden, fragmenten)
+    return Antwoord(inhoud.toString(), klaar, stopreden, fragmenten, meetvelden)
 }
 
 fun valideer(antwoord: Antwoord): Extractie {
@@ -52,7 +77,14 @@ fun valideer(antwoord: Antwoord): Extractie {
 class Ollama(private val model: String = "qwen3.5:9b", private val basis: String = "http://127.0.0.1:11434") {
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
 
-    fun chat(systeem: String, melding: String, inst: Instellingen, schema: Any = antwoordSchema): Antwoord {
+    /** [bijRegel] krijgt elke ontvangen regel direct, zodat de aanroeper de aankomsttijd kan meten. */
+    fun chat(
+        systeem: String,
+        melding: String,
+        inst: Instellingen,
+        schema: Any = antwoordSchema,
+        bijRegel: (String) -> Unit = {},
+    ): Antwoord {
         val opties = buildMap<String, Any> {
             put("temperature", inst.temperature)
             put("num_ctx", 4096)
@@ -80,7 +112,7 @@ class Ollama(private val model: String = "qwen3.5:9b", private val basis: String
                 throw OngeldigeUitvoer("HTTP ${reactie.statusCode()}: ${regels.asSequence().joinToString(" ")}")
             }
             try {
-                voegSamen(regels.asSequence())
+                voegSamen(regels.asSequence().onEach(bijRegel))
             } catch (e: UncheckedIOException) {
                 // De HTTP-client meldt een weggevallen verbinding tijdens het lezen van de regels zo.
                 throw OngeldigeUitvoer("onvolledig: verbinding verbroken tijdens het lezen (${e.cause?.message})")
