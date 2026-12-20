@@ -1,0 +1,100 @@
+G01|water|3.1.|vloerbedekking|-|Op 3 januari is door een gesprongen leiding mijn vloerbedekking nat geworden.
+G02|water|14.2.|plafond|450|Op 14 februari lekte water van de bovenburen door mijn plafond. De hersteller vraagt €450.
+G03|water|22.3.2026|laminaat|1200|Door een lekkende wasmachine is op 22 maart 2026 het laminaat beschadigd. Offerte: €1.200.
+G04|water|5.4.|keukenkastje/keukenkast|-|Mijn keukenkastje is op 5 april opgezwollen door een lekkende kraan.
+G05|water|19.5.|bank|800|Op 19 mei is de bank doorweekt geraakt door een lekkage in het dak. Een nieuwe kost 800 euro.
+G06|water|2.6.|matras|299|Lekkage boven de slaapkamer op 2 juni, mijn matras is onbruikbaar. Aankoopprijs van een vervanger: €299.
+G07|water|11.7.|boekenkast|-|Op 11 juli liep het aquarium leeg en raakte mijn boekenkast beschadigd.
+G08|water|30.8.2026|laptop|950|Ik heb op 30 augustus 2026 een glas water over mijn laptop gestoten. Reparatie kost €950.
+G09|water|7.9.|behang|175|Door een lek in de badkamer is op 7 september het behang losgelaten. Kosten: 175 euro.
+G10|water|16.10.|vloerkleed/kleed|-|Mijn vloerkleed is op 16 oktober verpest door water uit een kapotte vaatwasser.
+G11|diefstal|4.1.|fiets|650|Op 4 januari is mijn fiets gestolen uit de schuur. De waarde is €650.
+G12|diefstal|27.2.|telefoon|-|Mijn telefoon is op 27 februari uit mijn jaszak gestolen.
+G13|diefstal|9.3.|scooter|1800|Op 9 maart is de scooter voor mijn deur gestolen. Dagwaarde €1.800.
+G14|diefstal|18.4.2026|camera|725|Uit mijn auto is op 18 april 2026 een camera gestolen ter waarde van 725 euro.
+G15|diefstal|1.5.|ring/trouwring|-|Bij een inbraak op 1 mei is mijn trouwring meegenomen.
+G16|diefstal|23.6.|televisie/tv|540|Inbrekers hebben op 23 juni de televisie meegenomen. Een vergelijkbare kost €540.
+G17|diefstal|8.7.|rugzak|89.95|Mijn rugzak is op 8 juli in de trein gestolen. Hij kostte € 89,95.
+G18|diefstal|15.8.|buitenboordmotor|2250|Op 15 augustus is de buitenboordmotor van mijn boot gestolen. Offerte voor vervanging: €2.250.
+G19|diefstal|29.9.|grasmaaier|-|Uit onze garage is op 29 september de grasmaaier gestolen.
+G20|diefstal|12.11.|horloge|1150|Mijn horloge is op 12 november gestolen in de sportschool. Waarde: 1150 euro.
+G21|aanrijding|6.1.|auto|900|Op 6 januari is iemand achterop mijn auto gereden. De garage schat de schade op €900.
+G22|aanrijding|13.2.|fiets|-|Een bestelbus reed op 13 februari mijn geparkeerde fiets aan.
+G23|aanrijding|21.3.|buitenspiegel/spiegel|185|Op 21 maart is de buitenspiegel van mijn auto eraf gereden. Een nieuwe kost €185.
+G24|aanrijding|10.4.|bumper/voorbumper|620|Iemand reed op 10 april tegen de bumper van mijn auto. Offerte: 620 euro.
+G25|aanrijding|28.5.2026|schutting|480|Op 28 mei 2026 is een auto tegen onze schutting gereden. Herstel kost €480.
+G26|aanrijding|17.6.|scooter|-|Mijn scooter is op 17 juni omvergereden op de parkeerplaats.
+G27|aanrijding|3.7.|caravan|2400|Op 3 juli reed een vrachtwagen tegen onze caravan. Schade volgens de dealer: €2.400.
+G28|aanrijding|25.8.|motor|1350|Bij een botsing op 25 augustus is mijn motor beschadigd. De offerte bedraagt €1.350.
+G29|aanrijding|14.9.|lantaarnpaal/lamp|-|Op 14 september reed een auto de lantaarnpaal op ons erf omver.
+G30|aanrijding|30.10.|portier/autoportier/deur|395|Mijn portier is op 30 oktober geraakt door een andere auto. Kosten €395.
+G31|brand|2.1.|keuken|8500|Op 2 januari is brand ontstaan waardoor de keuken is beschadigd. Offerte: €8.500.
+G32|brand|24.2.|gordijn/gordijnen|120|Door een omgevallen kaars is op 24 februari het gordijn verbrand. Nieuw kost het 120 euro.
+G33|brand|12.3.|schuur|-|Onze schuur is op 12 maart door brand verwoest.
+G34|brand|7.4.|afzuigkap|340|Bij een vlam in de pan op 7 april is de afzuigkap verbrand. Vervanging €340.
+G35|brand|16.5.2026|bank|-|Door kortsluiting brak op 16 mei 2026 brand uit en raakte de bank beschadigd.
+G36|brand|4.6.|eettafel/tafel|275|Op 4 juni heeft een brandje mijn eettafel beschadigd. Herstel kost 275 euro.
+G37|brand|20.7.|dak|6200|Na blikseminslag op 20 juli is brand ontstaan en is het dak beschadigd. Raming: €6.200.
+G38|brand|9.8.|barbecue|-|De barbecue is op 9 augustus uitgebrand.
+G39|brand|22.9.|wasdroger/droger|499|Onze wasdroger vloog op 22 september in brand. Een nieuwe kost €499.
+G40|brand|5.12.|kerstboom|65|Op 5 december is onze kerstboom in brand gevlogen. Schade: 65 euro.
+G41|overig|8.1.|dakpannen/dakpan|380|Door de storm van 8 januari zijn dakpannen beschadigd. Herstel kost €380.
+G42|overig|19.2.|raam/ruit|210|Op 19 februari heeft een voetbal ons raam vernield. De glaszetter vraagt €210.
+G43|overig|26.3.|bril|-|Ik heb op 26 maart per ongeluk op mijn bril gestapt.
+G44|overig|11.4.|vaas|150|Onze kat stootte op 11 april een vaas om, die brak. Waarde €150.
+G45|overig|6.6.|zonnescherm|720|Door harde wind is op 6 juni het zonnescherm losgerukt. Offerte: 720 euro.
+G46|overig|13.7.|autodak/dak|1600|Hagel heeft op 13 juli mijn autodak gedeukt. Kosten €1.600.
+G47|overig|27.8.|tablet|-|Mijn tablet is op 27 augustus uit mijn handen gevallen en het scherm is gebarsten.
+G48|overig|18.9.|kozijn|430|Een specht heeft rond 18 september gaten in het kozijn gehakt. De timmerman rekent €430.
+G49|overig|2.10.|tuinhuisje/tuinhuis|900|Op 2 oktober viel een boomtak op het tuinhuisje. Schade: €900.
+G50|overig|23.11.|drone|560|Mijn drone is op 23 november tegen een muur gevlogen en kapot. Nieuwprijs 560 euro.
+C01|water|8.5.|parket|750|Op 8 mei is mijn parket uit 2019 beschadigd door een lekkage. De offerte is €900. || Vervolgmail: Correctie: de geldige offerte is €750.
+C02|brand|3.3.|keuken|4100|Brand op 3 maart, de keuken is beschadigd. Offerte €3.600. || Vervolgmail: De aannemer had iets vergeten, het juiste bedrag is €4.100.
+C03|diefstal|12.4.|fiets|799|Mijn fiets is op 12 april gestolen, waarde €999. || Vervolgmail: Ik keek verkeerd op de bon, het was €799.
+C04|aanrijding|7.6.|bumper|540|Op 7 juni reed iemand tegen mijn bumper. De garage noemde €480. || Vervolgmail: Na demontage is de prijs €540 geworden.
+C05|water|15.1.|laminaat|1320|Lekkage op 15 januari, laminaat beschadigd. Schatting: 1.100 euro. || Vervolgmail: Die schatting vervalt. De definitieve offerte is 1.320 euro.
+C06|overig|2.2.|raam/ruit|245|Een steen ging op 2 februari door ons raam. Kosten €190. || Vervolgmail: Sorry, dat was zonder btw. Het is €245.
+C07|diefstal|20.3.|laptop|1150|Op 20 maart is mijn laptop gestolen. Hij kostte €1.400. || Vervolgmail: De dagwaarde volgens de winkel is €1.150, gebruik dat bedrag.
+C08|water|9.9.|plafond|620|Op 9 september lekte het plafond. Offerte van Jansen: €870. || Vervolgmail: Die offerte gaat niet door. We nemen Pieters, voor €620.
+C09|aanrijding|28.4.|schutting|310|Een auto reed op 28 april onze schutting kapot. Herstel: €500. || Vervolgmail: De buurman betaalt een deel niet mee, maar het herstelbedrag zelf is bijgesteld naar €310.
+C10|brand|11.11.|bank|1275|Op 11 november is de bank verbrand. Nieuwprijs 1.500 euro. || Vervolgmail: Correctie, het model kost 1.275 euro.
+C11|water|1.7.|matras|349|Op 1 juli is mijn matras doorweekt door een lekkage. Offerte €439. || Vervolgmail: Ik draaide de cijfers om, het is €349.
+C12|overig|14.10.|zonnescherm|880|Storm op 14 oktober, zonnescherm kapot. Eerste raming €650. || Vervolgmail: De monteur is geweest: €880.
+C13|diefstal|5.5.|camera|600|Camera gestolen op 5 mei, waarde €600. Eerder schreef ik €850, maar dat was de prijs van de lens erbij, die niet gestolen is.
+C14|aanrijding|17.8.|buitenspiegel/spiegel|230|Op 17 augustus is mijn buitenspiegel geraakt. De offerte is niet €320 maar €230.
+C15|water|23.2.|behang|410|Door een lek op 23 februari is het behang beschadigd. Offerte: €360. || Vervolgmail: Er komt €50 arbeid bij, totaal dus €410.
+C16|brand|6.9.|schuur|3900|Onze schuur brandde op 6 september. Raming €4.800. || Vervolgmail: Na de expertise is de raming verlaagd naar €3.900.
+C17|overig|19.12.|bril|275|Mijn bril brak op 19 december. Kosten €420. || Vervolgmail: De opticien kan alleen de glazen vervangen: €275.
+C18|water|4.4.|keukenblad/aanrechtblad/blad|540|Op 4 april is het keukenblad opgezwollen door een lekkage. €540 volgens de eerste offerte. || Vervolgmail: Ik stuurde eerder een tweede offerte van €720, die hoort bij een andere schade. Negeer die.
+C19|diefstal|30.1.|scooter|1650|Scooter gestolen op 30 januari. Ik schatte €2.000. || Vervolgmail: Volgens de dealer is de dagwaarde €1.650, dat bedrag klopt.
+C20|aanrijding|8.3.|motor|2180|Op 8 maart is mijn motor aangereden. Offerte €1.940. || Vervolgmail: Bijgewerkte offerte: €2.180. De oude geldt niet meer.
+D01|water|8.5.|parket|-|Mijn parket uit 2019 is op 8 mei door een lekkage beschadigd.
+D02|water|8.5.2026|vloer|-|Op 8-5-2026 is door een lekkage de vloer beschadigd.
+D03|diefstal|-.-.-|fiets|-|Gisteren is mijn fiets gestolen.
+D04|brand|-.-.-|gordijn/gordijnen|-|Vorige week is door een kaars het gordijn verbrand.
+D05|aanrijding|-.3.|auto|-|Ergens in maart is er iemand tegen mijn auto gereden.
+D06|overig|-.-.2025|schutting|-|In 2025 heeft een storm onze schutting omgeblazen; de exacte dag weet ik niet.
+D07|water|12.6.|kast|-|Ik mail u op 20 juni. De lekkage die mijn kast beschadigde was op 12 juni.
+D08|diefstal|3.2.2026|laptop|-|De laptop die ik in 2024 kocht is op 3 februari 2026 gestolen.
+D09|brand|14.4.|schuur|-|De schuur, gebouwd in 2012, is op 14 april afgebrand.
+D10|aanrijding|9.11.|auto|-|Mijn auto van bouwjaar 2018 is op 9 november aangereden.
+D11|water|1.1.2026|plafond|-|In de nieuwjaarsnacht, op 1 januari 2026, is door een lekkage het plafond beschadigd.
+D12|overig|7.7.2026|raam/ruit|-|Op 07/07/2026 heeft een bal ons raam gebroken.
+D13|diefstal|21.9.|telefoon|-|Mijn telefoon met het abonnement uit 2023 is de eenentwintigste september gestolen.
+D14|water|16.10.|laminaat|-|Het laminaat, gelegd op 2 maart 2020, is op 16 oktober door waterschade kromgetrokken.
+D15|brand|25.12.2025|eettafel/tafel|-|Op eerste kerstdag 2025 heeft een brandje de eettafel beschadigd.
+O01|-|4.5.|vloer|-|Op 4 mei zag ik dat de vloer beschadigd is. Ik weet niet hoe dat komt.
+O02|-|-.-.-|-|-|Ik heb schade en wil graag weten wat ik moet doen.
+O03|water|-.-.-|-|-|Er is waterschade bij ons thuis.
+O04|diefstal|10.6.|-|-|Op 10 juni is er bij ons ingebroken. We zoeken nog uit wat er weg is.
+O05|-|18.2.|bank|-|Mijn bank is sinds 18 februari beschadigd, de oorzaak is onbekend.
+O06|brand|6.8.|-|-|Op 6 augustus is er brand geweest. De lijst met spullen volgt.
+O07|aanrijding|-.-.-|auto|-|Iemand heeft mijn auto aangereden.
+O08|water|22.7.|parket|-|Op 22 juli is mijn parket beschadigd door lekkage. Het bedrag weet ik nog niet.
+O09|-|-.-.-|horloge|320|Mijn horloge is kapot. Reparatie kost €320. Meer weet ik er niet over.
+O10|diefstal|13.3.|fiets|-|Mijn fiets is op 13 maart gestolen. Ik zoek de aankoopbon nog op.
+O11|-|29.4.|raam/ruit|-|Op 29 april zat er een barst in het raam. Niemand heeft gezien wat er gebeurde.
+O12|water|3.9.|plafond|-|Op 3 september lekkage, plafond beschadigd. Mijn eigen risico is €150, de offerte heb ik nog niet.
+O13|brand|-.-.-|keuken|-|Onze keuken is beschadigd door brand, datum en kosten geef ik later door.
+O14|overig|-.-.-|tuinstoel/stoel|-|De storm heeft een tuinstoel vernield.
+O15|diefstal|-.-.-|-|500|Er is voor 500 euro aan spullen gestolen.

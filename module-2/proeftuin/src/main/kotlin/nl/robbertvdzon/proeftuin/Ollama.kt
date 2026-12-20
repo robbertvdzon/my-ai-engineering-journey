@@ -74,8 +74,17 @@ fun valideer(antwoord: Antwoord): Extractie {
     return leesExtractie(antwoord.inhoud)
 }
 
-class Ollama(private val model: String = "qwen3.5:9b", private val basis: String = "http://127.0.0.1:11434") {
+class Ollama(val model: String = "qwen3.5:9b", private val basis: String = "http://127.0.0.1:11434") {
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
+
+    /** Haalt het model uit het geheugen, zodat er steeds maar een variant geladen is. */
+    fun ontlaad() {
+        val http = HttpRequest.newBuilder(URI.create("$basis/api/generate"))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(mapOf("model" to model, "keep_alive" to 0))))
+            .build()
+        client.send(http, HttpResponse.BodyHandlers.discarding())
+    }
 
     /** [bijRegel] krijgt elke ontvangen regel direct, zodat de aanroeper de aankomsttijd kan meten. */
     fun chat(

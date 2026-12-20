@@ -1,0 +1,20 @@
+EW01|water|7.1.|kast|-|Op 7 januari lekte het plafond en werd de kast nat.
+EW02|water|14.2.|laminaat|880|Er kwam op 14 februari water onder de badkamerdeur door, het laminaat is opgebold. Offerte €880.
+EW03|water|21.3.|dekbed|-|Door een lekkende dakkapel is op 21 maart ons dekbed doorweekt.
+EW04|water|28.4.|luidspreker/speaker|-|Een plant kreeg op 28 april te veel water en dat liep in de luidspreker.
+EW05|water|5.5.|trap|1150|Een leiding in de muur sprong op 5 mei, de trap is aangetast. Raming €1.350. || Vervolgmail: Bijgesteld naar €1.150.
+EW06|water|12.6.|archiefkast/kast|-|Op 12 juni stond de kelder vol water en de archiefkast is verroest.
+EO01|overig|19.7.|kast|-|Op 19 juli viel een plank op de kast en brak het deurtje.
+EO02|overig|26.8.|parasol|75|Een windvlaag brak op 26 augustus de parasol. Nieuwe €75.
+EO03|overig|2.9.|stoel|-|Mijn dochter stond op 2 september op de stoel en de poot brak af.
+EO04|overig|9.10.|dakraam/raam|290|Hagelstenen sloegen op 9 oktober een gat in het dakraam. Kosten €340. || Vervolgmail: Correctie: €290.
+EO05|overig|16.11.|beeld|-|De kat stootte op 16 november een beeld van de plank.
+EO06|overig|23.12.|wasbak|210|Ik liet op 23 december een parfumfles in de wasbak vallen, die is gebarsten. Vervanging €210.
+EN01|-|8.1.|kast|-|Op 8 januari zag ik dat de kast beschadigd was.
+EN02|-|15.2.|vloer|-|Sinds 15 februari is de vloer beschadigd en niemand weet waardoor.
+EN03|-|-.-.-|printer|-|Mijn printer is stuk.
+EN04|-|22.3.|muur|450|Op 22 maart ontdekte ik schade aan de muur. Herstel kost €500. || Vervolgmail: Nieuwe prijs €450.
+EN05|-|29.4.|tuinhuis/tuinhuisje|-|Op 29 april bleek het tuinhuis beschadigd.
+EN06|-|6.5.|koelkast|-|De koelkast werkt sinds 6 mei niet meer.
+ED01|diefstal|13.6.|step|320|Op 13 juni is mijn step gestolen. Waarde €320.
+ED02|aanrijding|20.7.|hek/tuinhek|-|Een bestelbus reed op 20 juli tegen ons hek.

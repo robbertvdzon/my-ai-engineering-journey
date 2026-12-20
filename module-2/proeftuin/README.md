@@ -60,3 +60,16 @@ Kanttekeningen:
   in de schijfcache van macOS staan.
 - Alleen de eerste warme aanvraag hergebruikte de promptcache (348 van 352 tokens), de andere acht 0 tokens.
 - De tokensnelheid zakte bij beide na de eerste aanvragen (Q4 van ongeveer 37 naar 31).
+
+# B5p · Benchmark
+
+Zie [RAPPORT.md](RAPPORT.md).
+
+# B6p · Datasets (stap 1)
+
+Bronnen: [train](testsets/b6-train.txt) (60), [validatie](testsets/b6-valid.txt) (15) en [eind](testsets/b6-eind.txt) (20).
+Vanaf de root maakt dit `module-2/adapter/data/train.jsonl` en `valid.jsonl`:
+
+```sh
+mvn -q -pl module-2/proeftuin compile exec:java -Dexec.args=maakdata
+```

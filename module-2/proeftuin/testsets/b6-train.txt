@@ -1,0 +1,60 @@
+T01|water|2.1.|muur|-|Op 2 januari sijpelde er water langs de muur, die nu vol vlekken zit.
+T02|water|5.2.|dressoir|-|Er druppelde op 5 februari water uit het plafond op mijn dressoir.
+T03|water|11.3.|vloer|420|Een gesprongen waterleiding heeft op 11 maart de vloer verpest. Herstel kost €420.
+T04|water|17.4.|boeken|-|Op 17 april liep het bad over en raakten mijn boeken doorweekt.
+T05|water|23.5.|plafond|380|Door een lek in de douche van boven is op 23 mei ons plafond beschadigd. Offerte: 380 euro.
+T06|water|1.6.|fauteuil|-|De regen kwam op 1 juni door een gat in het dak en mijn fauteuil is nat geworden.
+T07|water|8.7.|stucwerk|510|Op 8 juli is het stucwerk losgekomen door een lekkende afvoer. Kosten €510.
+T08|water|14.8.|vriezer|-|De kelder stond op 14 augustus blank en de vriezer is daardoor kapot.
+T09|water|20.9.|parket|900|Lekkage van de vaatwasser op 20 september, parket beschadigd. Offerte €900. || Vervolgmail: Correctie: het is €860.
+T10|water|26.10.|telefoon|-|Mijn telefoon viel op 26 oktober in het water en doet niets meer.
+T11|water|3.11.|kledingkast|275|Een lekkende radiator heeft op 3 november de kledingkast aangetast. Schade €275.
+T12|water|9.12.|tapijt|-|Op 9 december kwam er rioolwater omhoog en is het tapijt onbruikbaar.
+T13|water|12.1.|wandpaneel/paneel|-|Condens uit een lekkende buis heeft op 12 januari een wandpaneel doen rotten.
+T14|water|19.2.|matras|199|Ik gooide op 19 februari een emmer water om over mijn matras. Vervanging €199.
+T15|water|25.3.|keuken|2300|Door een lek onder het aanrecht op 25 maart is de keuken beschadigd. Raming €2.300.
+T16|water|30.4.|printer|-|Smeltwater lekte op 30 april door het dakraam op de printer.
+T17|water|6.5.|vloerbedekking|640|De wasmachine stroomde op 6 mei over. De vloerbedekking moet eruit, €700. || Vervolgmail: Nieuwe prijs: €640.
+T18|water|13.6.|deur|-|Op 13 juni is de deur opgezwollen nadat er een leiding was gaan lekken.
+T19|overig|4.1.|kast|-|Op 4 januari viel een plank op de kast en brak het deurtje.
+T20|overig|10.2.|spiegel|85|Ik stootte op 10 februari de spiegel van de muur, die brak. Nieuwe: €85.
+T21|overig|16.3.|schutting|450|De storm heeft op 16 maart onze schutting omgeblazen. Herstel €450.
+T22|overig|22.4.|tafelblad/blad|-|Er viel op 22 april een zware pan op het tafelblad, nu zit er een scheur in.
+T23|overig|28.5.|gordijn/gordijnen|-|Onze hond heeft op 28 mei het gordijn kapotgescheurd.
+T24|overig|2.6.|ruit/raam|160|Een bal vloog op 2 juni door de ruit. De glaszetter rekent €160.
+T25|overig|7.7.|dakpannen/dakpan|520|Hagel heeft op 7 juli de dakpannen gebroken. Kosten 520 euro.
+T26|overig|15.8.|laptop|-|Ik liet de laptop op 15 augustus van de trap vallen.
+T27|overig|21.9.|vaas|120|De kat duwde op 21 september een vaas van de kast. Waarde €120.
+T28|overig|27.10.|serre|1800|Een omgewaaide boom beschadigde op 27 oktober de serre. Offerte €1.800.
+T29|overig|1.11.|bureau|-|Bij het verhuizen op 1 november is mijn bureau tegen de deurpost gestoten en gebarsten.
+T30|overig|8.12.|televisie/tv|350|Mijn zoontje gooide op 8 december speelgoed tegen de televisie. Reparatie €400. || Vervolgmail: Het wordt €350.
+T31|overig|18.1.|kookplaat|-|Een glazen pot viel op 18 januari op de kookplaat en die is nu gebarsten.
+T32|overig|24.2.|luifel|290|Door het gewicht van de sneeuw is op 24 februari de luifel ingezakt. Schade €290.
+T33|overig|9.3.|bril|-|Op 9 maart ging ik per ongeluk op mijn bril zitten.
+T34|overig|15.4.|kozijn|240|Muizen hebben rond het kozijn geknaagd, ontdekt en gebeurd op 15 april. Herstel €240.
+T35|overig|20.5.|tuinbank/bank|-|Onze tuinbank is op 20 mei door een harde windstoot omgeslagen en gebroken.
+T36|overig|26.6.|klok|95|De klok viel op 26 juni van de wand doordat de spijker losliet. Nieuwe €95.
+T37|-|3.1.|kast|-|Op 3 januari zag ik dat de kast beschadigd was.
+T38|-|11.2.|vloer|-|Sinds 11 februari zit er een plek op de vloer. Ik weet niet waarvan.
+T39|-|18.3.|muur|-|Op 18 maart ontdekte ik een scheur in de muur.
+T40|-|24.4.|tafel|150|De tafel is op 24 april beschadigd. Opknappen kost €150.
+T41|-|-.-.-|bank|-|Mijn bank is kapot.
+T42|-|5.6.|wasmachine|-|De wasmachine doet het sinds 5 juni niet meer.
+T43|-|12.7.|plafond|-|Op 12 juli zat er ineens een verkleuring op het plafond, oorzaak onbekend.
+T44|-|19.8.|ruit/raam|210|Er zit sinds 19 augustus een barst in de ruit. Niemand zag wat er gebeurde. Vervanging €210.
+T45|-|25.9.|kledingkast|-|Bij thuiskomst op 25 september was de kledingkast beschadigd.
+T46|-|2.10.|keuken|-|Schade aan de keuken, gezien op 2 oktober. Meer informatie volgt.
+T47|-|-.-.-|schilderij|600|Mijn schilderij is beschadigd. De restaurateur vraagt €650. || Vervolgmail: Aangepaste prijs: €600.
+T48|-|14.11.|dak|-|Op 14 november bleek het dak beschadigd.
+T49|-|22.12.|computer|-|Mijn computer start sinds 22 december niet meer op.
+T50|-|7.3.|aanrecht|-|Op 7 maart zag ik een beschadiging in het aanrecht, ik heb geen idee hoe die er kwam.
+T51|-|29.5.|lamp|45|De lamp was op 29 mei stuk. Een nieuwe kost €45.
+T52|-|16.6.|deur|-|De deur heeft sinds 16 juni een deuk.
+T53|diefstal|4.2.|fiets|550|Mijn fiets is op 4 februari gestolen. Waarde €550.
+T54|diefstal|17.9.|laptop|-|Op 17 september is de laptop uit mijn auto gestolen.
+T55|aanrijding|8.4.|auto|780|Op 8 april is iemand tegen mijn auto gereden. Schade €820. || Vervolgmail: Correctie: €780.
+T56|aanrijding|21.10.|brievenbus|-|Een vrachtwagen reed op 21 oktober onze brievenbus omver.
+T57|brand|13.1.|keuken|3200|Brand in de keuken op 13 januari. Offerte €3.200.
+T58|brand|30.8.|gordijn/gordijnen|-|Een kaars zette op 30 augustus het gordijn in brand.
+T59|overig|6.9.|piano|430|Op 6 september zette een gast een zware doos op de piano, waardoor de klep brak. Herstel €430.
+T60|water|28.11.|schilderij|-|Er lekte op 28 november water van het dak op een schilderij.

@@ -5,6 +5,11 @@ import kotlin.time.measureTimedValue
 private var ollama = Ollama()
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == "bench") {
+        require(args.size >= 3) { "Gebruik: bench <setnaam> <modeltag> [<modeltag>...]" }
+        return benchmark(args[1], args.drop(2))
+    }
+    if (args.firstOrNull() == "maakdata") return maakTrainingsdata()
     args.getOrNull(1)?.let { ollama = Ollama(model = it) }
     when (val proef = args.firstOrNull() ?: "alles") {
         "meet" -> meet(ollama)

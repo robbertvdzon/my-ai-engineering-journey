@@ -1,0 +1,50 @@
+EG01|water|17.1.|tapijt|360|Op 17 januari heeft een lekkende radiator ons tapijt beschadigd. Reiniging en herstel: €360.
+EG02|diefstal|6.2.|step|449|Mijn step is op 6 februari bij het station gestolen. Hij kostte €449.
+EG03|aanrijding|24.3.|aanhanger/aanhangwagen|-|Op 24 maart is een bus tegen onze aanhanger gebotst.
+EG04|brand|9.4.|magnetron|110|De magnetron is op 9 april uitgebrand. Een nieuwe kost 110 euro.
+EG05|overig|31.5.|lamp|80|Ons kind gooide op 31 mei een lamp om. Waarde €80.
+EG06|water|8.6.|piano|1900|Door een daklekkage is op 8 juni onze piano beschadigd. De stemmer rekent €1.900.
+EG07|diefstal|19.7.|koffer|-|Op 19 juli is mijn koffer op het vliegveld gestolen.
+EG08|aanrijding|2.8.|hek/tuinhek|675|Een tractor reed op 2 augustus ons hek omver. Herstel €675.
+EG09|brand|15.9.|matras|-|Door een elektrische deken is op 15 september de matras verbrand.
+EG10|overig|26.10.|schoorsteen|2100|De herfststorm van 26 oktober beschadigde de schoorsteen. Offerte €2.100.
+EG11|water|4.11.|spelcomputer|399|Op 4 november liep limonade in de spelcomputer. Vervanging kost €399.
+EG12|diefstal|11.12.|gereedschapskist|230|Op 11 december is de gereedschapskist uit mijn bus gestolen, waarde 230 euro.
+EG13|aanrijding|7.1.|brommer|540|Mijn brommer is op 7 januari aangereden. Schade €540.
+EG14|brand|23.2.|zonnepaneel|785|Een zonnepaneel is op 23 februari door brand verwoest. Kosten: €785.
+EG15|overig|14.3.|broek|95|Een hond beet op 14 maart mijn broek kapot. Die kostte €95.
+EG16|water|20.4.|wandkast/kast|-|De wandkast is op 20 april beschadigd door een lekkende cv-ketel.
+EG17|diefstal|5.5.|kinderwagen|725|Op 5 mei is de kinderwagen uit het portiek gestolen. Nieuwprijs €725.
+EG18|aanrijding|29.6.|garagedeur/deur|1450|Een bezoeker reed op 29 juni tegen de garagedeur. Offerte: €1.450.
+EG19|brand|12.7.|parasol|60|De parasol vatte op 12 juli vlam door de vuurkorf. Waarde 60 euro.
+EG20|overig|3.8.|kookplaat|520|Op 3 augustus liet ik een pan vallen en de kookplaat barstte. Nieuwe: €520.
+EG21|water|18.9.|schilderij|-|Op 18 september droop water uit het plafond op een schilderij.
+EG22|diefstal|27.10.|navigatiesysteem/navigatie|310|Het navigatiesysteem is op 27 oktober uit de auto gestolen. Waarde €310.
+EG23|aanrijding|16.11.|kofferbak/achterklep|860|Op 16 november is iemand tegen mijn kofferbak gereden. De garage vraagt €860.
+EG24|brand|1.12.|adventskrans/krans|25|De adventskrans is op 1 december verbrand. Schade €25.
+EG25|water|10.2.|stereo/stereo-installatie|640|Door een lek van de buren is op 10 februari de stereo kapot. Vervanging €640.
+EC01|water|6.3.|parket|1480|Lekkage op 6 maart, parket beschadigd. Offerte €1.250. || Vervolgmail: De nieuwe offerte is €1.480 en vervangt de vorige.
+EC02|diefstal|22.4.|fiets|520|Fiets gestolen op 22 april, ik schreef €700. || Vervolgmail: Dat moet €520 zijn.
+EC03|brand|13.5.|dak|7300|Brand op 13 mei, dak beschadigd. Raming €5.900. || Vervolgmail: De aannemer komt nu uit op €7.300.
+EC04|aanrijding|4.9.|bumper/achterbumper|390|Op 4 september is mijn achterbumper geraakt. Niet €930 zoals ik zei, maar €390.
+EC05|overig|8.10.|raam/ruit|185|Ruit van het raam kapot door een tak op 8 oktober. Kosten €150. || Vervolgmail: Met voorrijkosten wordt het €185.
+EC06|water|25.1.|bank|950|Bank nat door lekkage op 25 januari. Offerte A: €1.200. || Vervolgmail: We kiezen offerte B van €950, A vervalt.
+EC07|diefstal|17.6.|horloge|880|Horloge gestolen op 17 juni, waarde €1.100. || Vervolgmail: Taxatie teruggevonden: €880.
+EC08|brand|2.11.|gordijn/gordijnen|140|Gordijn verbrand op 2 november, €140. Het bedrag van €95 in mijn andere mail hoort bij een oude claim.
+EC09|aanrijding|11.2.|auto|1725|Mijn auto is op 11 februari aangereden. Offerte €1.500. || Vervolgmail: Er is meer schade gevonden, totaal €1.725.
+EC10|water|30.7.|laminaat|660|Lekkage 30 juli, laminaat kapot. Eerst 990 euro geraamd. || Vervolgmail: Correctie: 660 euro.
+ED01|water|-.-.-|plafond|-|Eergisteren begon het te lekken en nu is het plafond beschadigd.
+ED02|diefstal|28.3.|camera|-|De camera uit 2021 is op 28 maart gestolen.
+ED03|brand|-.6.|schuur|-|In juni is onze schuur afgebrand.
+ED04|overig|5.1.2026|dakraam/raam|-|Op 5 januari 2026 heeft hagel het dakraam gebroken. Het huis is uit 1998.
+ED05|aanrijding|19.8.|fiets|-|Ik schrijf op 2 september. Mijn fiets is op 19 augustus aangereden.
+ED06|water|12.12.2025|parket|-|Op 12.12.2025 lekte de vaatwasser, parket beschadigd.
+ED07|diefstal|-.-.-|laptop|-|Afgelopen weekend is mijn laptop gestolen.
+ED08|brand|7.3.|kledingkast/kast|-|De kledingkast die we in 2015 kochten is op 7 maart verbrand.
+EO01|-|-.-.-|tafel|-|Er zit een grote kras of scheur in de tafel.
+EO02|diefstal|21.5.|-|-|Op 21 mei zijn er spullen uit de kelder gestolen.
+EO03|water|14.8.|-|-|Op 14 augustus hadden we een lekkage. Wat er beschadigd is, moet ik nog nagaan.
+EO04|-|9.9.|televisie/tv|-|De televisie doet het sinds 9 september niet meer.
+EO05|brand|-.-.-|-|-|Er was brand in de berging.
+EO06|aanrijding|1.10.|schutting|-|Op 1 oktober is er tegen de schutting gereden. Een bedrag volgt.
+EO07|water|26.2.|vloer|-|Lekkage op 26 februari, de vloer is beschadigd. Het eigen risico van €250 ken ik, de schade nog niet.

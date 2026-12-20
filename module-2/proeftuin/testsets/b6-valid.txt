@@ -1,0 +1,15 @@
+V01|water|3.3.|bed|-|Op 3 maart drupte het door het plafond precies op ons bed.
+V02|water|9.4.|vloer|720|Een gebroken waterslang zette op 9 april de vloer onder. Offerte €720.
+V03|water|15.5.|kast|-|Na een lek bij de bovenburen is op 15 mei mijn kast kromgetrokken.
+V04|water|21.6.|camera|-|Mijn camera werd op 21 juni kletsnat door een omgevallen emmer.
+V05|water|27.7.|behang|230|Door een verstopte dakgoot liep er op 27 juli water naar binnen, het behang is stuk. Kosten €260. || Vervolgmail: Het is €230.
+V06|overig|4.8.|krukje/kruk|-|Op 4 augustus zakte iemand door ons krukje.
+V07|overig|10.9.|antenne|175|De wind rukte op 10 september de antenne van het dak. Nieuwe €175.
+V08|overig|16.10.|aquarium|-|Ik tikte op 16 oktober met de stofzuiger tegen het aquarium en het glas barstte.
+V09|overig|22.11.|kinderstoel/stoel|60|De hond knaagde op 22 november de kinderstoel kapot. Waarde €60.
+V10|-|28.12.|kast|-|Op 28 december merkte ik schade aan de kast.
+V11|-|6.1.|spiegel|-|De spiegel is sinds 6 januari beschadigd, ik weet niet hoe.
+V12|-|-.-.-|fornuis|340|Mijn fornuis is stuk. Herstel kost €340.
+V13|-|13.2.|schuur|-|Op 13 februari zag ik dat de schuur beschadigd was.
+V14|diefstal|19.3.|scooter|-|Op 19 maart is mijn scooter gestolen.
+V15|aanrijding|25.4.|fiets|130|Een auto reed op 25 april mijn fiets aan. Schade €130.
