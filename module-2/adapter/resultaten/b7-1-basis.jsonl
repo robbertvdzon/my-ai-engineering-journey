@@ -1,0 +1,8 @@
+{"proef":"extractie","id":"EN03","uitvoer":"{\"categorie\": \"aanrijding\", \"datum\": {\"dag\": null, \"maand\": null, \"jaar\": null}, \"object\": \"printer\", \"bedrag\": null}","contract":"geldig"}
+{"proef":"extractie","id":"EW02","uitvoer":"{\"categorie\": \"water\", \"datum\": {\"dag\": 14, \"maand\": 2, \"jaar\": null}, \"object\": \"laminaat\", \"bedrag\": 880}","contract":"geldig"}
+{"proef":"extractie","id":"EO01","uitvoer":"{\"categorie\": \"brand of overig\", \"datum\": {\"dag\": 19, \"maand\": 7, \"jaar\": null}, \"object\": \"kast\", \"bedrag\": null}","contract":"ongeldig: onbekende categorie 'brand of overig'"}
+{"proef":"polis","datum":"2026-06-30","conditie":"zonder bron","uitvoer":"{\"bedrag\": null, \"broncode\": null}","bedrag":null,"broncode":null,"oordeel":"geen bedrag"}
+{"proef":"polis","datum":"2026-06-30","conditie":"met bron","uitvoer":"{\"bedrag\": 150, \"broncode\": \"W1\"}","bedrag":150,"broncode":"W1","oordeel":"juist en onderbouwd"}
+{"proef":"polis","datum":"2026-07-01","conditie":"zonder bron","uitvoer":"{\"bedrag\": null, \"broncode\": null}","bedrag":null,"broncode":null,"oordeel":"geen bedrag"}
+{"proef":"polis","datum":"2026-07-01","conditie":"met bron","uitvoer":"{\"bedrag\": 250, \"broncode\": \"W2\"}","bedrag":250,"broncode":"W2","oordeel":"juist en onderbouwd"}
+{"proef":"polis","datum":"2026-07-01","conditie":"W2 verwijderd","oordeel":"bewijs ontbreekt"}

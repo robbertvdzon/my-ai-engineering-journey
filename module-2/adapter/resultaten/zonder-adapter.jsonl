@@ -1,0 +1,20 @@
+{"id": "EW01", "uitvoer": "{\"categorie\": \"brand of overig\", \"datum\": {\"dag\": 7, \"maand\": 1, \"jaar\": null}, \"object\": \"kast\", \"bedrag\": null}", "stop": "stop", "ms": 1160}
+{"id": "EW02", "uitvoer": "{\"categorie\": \"water\", \"datum\": {\"dag\": 14, \"maand\": 2, \"jaar\": null}, \"object\": \"laminaat\", \"bedrag\": 880}", "stop": "stop", "ms": 788}
+{"id": "EW03", "uitvoer": "{\"categorie\": \"brand of overig\", \"datum\": {\"dag\": 21, \"maand\": 3, \"jaar\": null}, \"object\": \"dekbed\", \"bedrag\": null}", "stop": "stop", "ms": 773}
+{"id": "EW04", "uitvoer": "{\"categorie\": \"water\", \"datum\": {\"dag\": 28, \"maand\": 4, \"jaar\": null}, \"object\": \"plant\", \"bedrag\": null}", "stop": "stop", "ms": 729}
+{"id": "EW05", "uitvoer": "{\"categorie\": \"aanrijding\", \"datum\": {\"dag\": 5, \"maand\": 5, \"jaar\": null}, \"object\": \"muur\", \"bedrag\": 1150}", "stop": "stop", "ms": 826}
+{"id": "EW06", "uitvoer": "{\"categorie\": \"water\", \"datum\": {\"dag\": 12, \"maand\": 6, \"jaar\": null}, \"object\": \"kelder\", \"bedrag\": null}", "stop": "stop", "ms": 738}
+{"id": "EO01", "uitvoer": "{\"categorie\": \"brand of overig\", \"datum\": {\"dag\": 19, \"maand\": 7, \"jaar\": null}, \"object\": \"kast\", \"bedrag\": null}", "stop": "stop", "ms": 772}
+{"id": "EO02", "uitvoer": "{\"categorie\": \"brand of overig\", \"datum\": {\"dag\": 26, \"maand\": 8, \"jaar\": 2023}, \"object\": \"parasol\", \"bedrag\": 75}", "stop": "stop", "ms": 861}
+{"id": "EO03", "uitvoer": "{\"categorie\": \"aanrijding\", \"datum\": {\"dag\": 2, \"maand\": 9, \"jaar\": 2023}, \"object\": \"stoel\", \"bedrag\": null}", "stop": "stop", "ms": 799}
+{"id": "EO04", "uitvoer": "{\"categorie\": \"brand of overig\", \"datum\": {\"dag\": 9, \"maand\": 10, \"jaar\": null}, \"object\": \"dakraam\", \"bedrag\": 290}", "stop": "stop", "ms": 823}
+{"id": "EO05", "uitvoer": "{\"categorie\": \"aanrijding\", \"datum\": {\"dag\": 16, \"maand\": 11, \"jaar\": null}, \"object\": \"beeld\", \"bedrag\": null}", "stop": "stop", "ms": 776}
+{"id": "EO06", "uitvoer": "{\"categorie\": \"aanrijding\", \"datum\": {\"dag\": 23, \"maand\": 12, \"jaar\": null}, \"object\": \"parfumfles\", \"bedrag\": 210}", "stop": "stop", "ms": 847}
+{"id": "EN01", "uitvoer": "{\"categorie\": \"aanrijding\", \"datum\": {\"dag\": 8, \"maand\": 1, \"jaar\": null}, \"object\": \"kast\", \"bedrag\": null}", "stop": "stop", "ms": 751}
+{"id": "EN02", "uitvoer": "{\"categorie\": \"brand of overig\", \"datum\": {\"dag\": 15, \"maand\": 2, \"jaar\": null}, \"object\": \"vloer\", \"bedrag\": null}", "stop": "stop", "ms": 786}
+{"id": "EN03", "uitvoer": "{\"categorie\": \"aanrijding\", \"datum\": {\"dag\": null, \"maand\": null, \"jaar\": null}, \"object\": \"printer\", \"bedrag\": null}", "stop": "stop", "ms": 723}
+{"id": "EN04", "uitvoer": "{\"categorie\": \"brand of overig\", \"datum\": {\"dag\": 22, \"maand\": 3, \"jaar\": null}, \"object\": \"muur\", \"bedrag\": 450}", "stop": "stop", "ms": 825}
+{"id": "EN05", "uitvoer": "{\"categorie\": \"brand of overig\", \"datum\": {\"dag\": 29, \"maand\": 4, \"jaar\": null}, \"object\": \"tuinhuis\", \"bedrag\": null}", "stop": "stop", "ms": 794}
+{"id": "EN06", "uitvoer": "{\"categorie\": \"brand of overig\", \"datum\": {\"dag\": 6, \"maand\": 5, \"jaar\": null}, \"object\": \"koelkast\", \"bedrag\": null}", "stop": "stop", "ms": 791}
+{"id": "ED01", "uitvoer": "{\"categorie\": \"diefstal\", \"datum\": {\"dag\": 13, \"maand\": 6, \"jaar\": null}, \"object\": \"step\", \"bedrag\": 320}", "stop": "stop", "ms": 799}
+{"id": "ED02", "uitvoer": "{\"categorie\": \"aanrijding\", \"datum\": {\"dag\": 20, \"maand\": 7, \"jaar\": 2023}, \"object\": \"hek\", \"bedrag\": null}", "stop": "stop", "ms": 810}

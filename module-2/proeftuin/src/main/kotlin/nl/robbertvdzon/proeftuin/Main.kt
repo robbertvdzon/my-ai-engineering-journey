@@ -9,6 +9,11 @@ fun main(args: Array<String>) {
         require(args.size >= 3) { "Gebruik: bench <setnaam> <modeltag> [<modeltag>...]" }
         return benchmark(args[1], args.drop(2))
     }
+    if (args.firstOrNull() == "b7") {
+        require(args.size == 2) { "Gebruik: b7 <label van de draaiende serverconfiguratie>" }
+        return b7(args[1])
+    }
+    if (args.firstOrNull() == "scoor") return scoorAdapter()
     if (args.firstOrNull() == "maakdata") return maakTrainingsdata()
     args.getOrNull(1)?.let { ollama = Ollama(model = it) }
     when (val proef = args.firstOrNull() ?: "alles") {
