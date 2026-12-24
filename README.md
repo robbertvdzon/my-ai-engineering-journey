@@ -76,3 +76,29 @@ mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzo
 ```
 
 In de interactieve CLI (`ZoekenMainKt`) beantwoordt `/rag <vraag>` een vraag met RAG.
+
+Samenvattingen en feitextractie (R7p): een taalmodel maakt van een artikel een samenvatting, samenvattingen per onderwerp en feiten met letterlijk bewijs (`DocumentAnalysisService`, prompts in het Nederlands, promptversie in `zoekproeftuin.properties`). Kotlin keurt een feit af als het bewijs niet letterlijk in het artikel staat, als het jaar niet in het bewijs staat of als onderwerp of relatie ontbreekt. Een analyse wordt per document, model, promptversie en modus (één aanroep of drie afzonderlijke) bewaard met inhoudshash, tokens en kosten en daarna hergebruikt. De proefset (100 artikelen van vijf soorten plus de vier fictieve controleartikelen) staat in `bronmateriaal/proefset.txt`; de vragen en handgemaakte gouden feiten staan in dezelfde (niet ingecheckte) map. De vier modelvarianten (`analyse.variant.A..D`: klein lokaal model via Ollama en drie OpenRouter-modellen) en de embedding-aanbieder (`embedding.provider`: `ollama` of `openrouter`) staan in `zoekproeftuin.properties`. **Bij de OpenRouter-varianten gaat de brontekst naar OpenRouter.**
+
+```sh
+# 1. De proefset samenstellen
+mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.ProefsetMainKt
+# 2. Modellen vergelijken (ZOEK_ANALYSE_VARIANTEN=A,B,C,D  ZOEK_ANALYSE_AANTAL=20|alle  ZOEK_ANALYSE_MODUS=COMBINED|SEPARATE)
+mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.AnalyseBenchmarkMainKt
+# 3. Recall van de feiten op handgemaakte gouden feiten
+mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.GoudenFeitenMainKt
+# 4. Vier representaties embedden en vergelijken met exacte en brede vragen
+mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.RepresentatieMainKt
+# 5. Kostenraming voor alle records
+mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.KostenramingMainKt
+```
+
+Gemeten op de proefset (104 artikelen, gemiddeld 82 woorden; het hele archief heeft mediaan 32 woorden):
+
+| Model | Geldig aandeel feiten | Recall gouden feiten (25) | Tijd/artikel | Kosten/1.000 | Raming alle 19.985 records |
+|---|---:|---:|---:|---:|---:|
+| A qwen3.5 9B lokaal | 94% (20 art.) | 88% | 25,7 s | lokaal | $0, circa 106 uur |
+| B gemma-3-12b | 75% (20 art.), 5 van 20 mislukt | 90% (7 van 9 art.) | 5,3 s | $0,19 | $2,2 |
+| C mistral-small-3.2 | 92% | 88% | 17,4 s | $0,24 | $3,8 |
+| D claude-sonnet-5.6 | 100% | 100% | 7,1 s | $14,6 | $230 |
+
+Een aparte aanroep per onderdeel (drie in plaats van één) gaf bij C 96% geldig en 19% hogere kosten ($0,29 per 1.000), bij D 100% en $17,9 per 1.000: niet de moeite waard. Zoeken op de proefset (104 artikelen, 27 exacte en 9 brede vragen, vectorzoeken met bge-m3 behalve de eerste regel): voor exacte vragen halen samenvatting en feiten Recall@10 0,87–0,94, gelijk aan of net onder de originele tekst (0,94); voor brede vragen blijft de originele tekst (0,59) of de samenvatting (0,56–0,64) het best en zijn feiten duidelijk slechter (0,31–0,39). De extra AI-verwerking levert in deze proef dus geen betere vindbaarheid op voor het vectorzoeken; de waarde zit vooral in de gestructureerde feiten met bewijs. Beperkingen: kleine pool (104 artikelen, dus Recall@10 is makkelijk), 25 gouden feiten in 9 artikelen en 36 vragen, en geen handmatige precision-steekproef over alle modellen.

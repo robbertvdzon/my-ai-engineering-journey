@@ -9,7 +9,7 @@ import nl.robbertvdzon.hkh.zoek.benchmark.impl.SummaryService
 import nl.robbertvdzon.hkh.zoek.database.impl.PostgresDatabase
 import nl.robbertvdzon.hkh.zoek.database.loadDatabaseSettings
 import nl.robbertvdzon.hkh.zoek.impl.KeywordSearchEngine
-import nl.robbertvdzon.hkh.zoek.embedding.impl.OllamaEmbeddingService
+import nl.robbertvdzon.hkh.zoek.embedding.impl.createEmbeddingService
 import nl.robbertvdzon.hkh.zoek.embedding.loadEmbeddingSettings
 import nl.robbertvdzon.hkh.zoek.impl.PostgresSearchEngine
 import nl.robbertvdzon.hkh.zoek.impl.VectorSearchEngine
@@ -31,7 +31,7 @@ fun main() {
             SearchIndexSettings(schema = "public", textSearchConfig = "dutch", normalizer = NoNormalization()),
             fictionalDocuments,
         )
-        val embeddingService = OllamaEmbeddingService(loadEmbeddingSettings())
+        val embeddingService = createEmbeddingService(loadEmbeddingSettings())
         PostgresVectorIndexer(database, embeddingService).build("public", fictionalDocuments)
 
         // Een nieuwe zoektechniek toevoegen is een regel erbij in deze lijst.

@@ -11,7 +11,7 @@ import nl.robbertvdzon.hkh.zoek.benchmark.impl.CutoffSummaryService
 import nl.robbertvdzon.hkh.zoek.benchmark.impl.PositionPrinter
 import nl.robbertvdzon.hkh.zoek.database.impl.PostgresDatabase
 import nl.robbertvdzon.hkh.zoek.database.loadDatabaseSettings
-import nl.robbertvdzon.hkh.zoek.embedding.impl.OllamaEmbeddingService
+import nl.robbertvdzon.hkh.zoek.embedding.impl.createEmbeddingService
 import nl.robbertvdzon.hkh.zoek.embedding.loadEmbeddingSettings
 import nl.robbertvdzon.hkh.zoek.hybrid.HybridComponent
 import nl.robbertvdzon.hkh.zoek.hybrid.HybridVariant
@@ -45,7 +45,7 @@ fun main() {
     val hybrid = loadHybridSettings()
     println("Geladen: ${documents.size} documenten, ${questions.size} referentievragen, schema '${archive.schema}'.\n")
 
-    val embeddingService = OllamaEmbeddingService(loadEmbeddingSettings())
+    val embeddingService = createEmbeddingService(loadEmbeddingSettings())
     PostgresDatabase(loadDatabaseSettings()).use { database ->
         PostgresSearchIndexer(database).build(
             SearchIndexSettings(schema = archive.schema, textSearchConfig = "dutch", normalizer = NoNormalization()),

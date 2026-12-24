@@ -8,7 +8,7 @@ import nl.robbertvdzon.hkh.zoek.cli.impl.TopHybridFormatter
 import nl.robbertvdzon.hkh.zoek.cli.impl.TopResultFormatter
 import nl.robbertvdzon.hkh.zoek.database.impl.PostgresDatabase
 import nl.robbertvdzon.hkh.zoek.database.loadDatabaseSettings
-import nl.robbertvdzon.hkh.zoek.embedding.impl.OllamaEmbeddingService
+import nl.robbertvdzon.hkh.zoek.embedding.impl.createEmbeddingService
 import nl.robbertvdzon.hkh.zoek.embedding.loadEmbeddingSettings
 import nl.robbertvdzon.hkh.zoek.hybrid.HybridComponent
 import nl.robbertvdzon.hkh.zoek.hybrid.loadHybridSettings
@@ -49,7 +49,7 @@ fun main() {
     val extractor = StopwordTermExtractor(config.setting("cli.stopwoorden").split(",").map { it.trim() }.toSet())
     val resultCount = config.setting("cli.aantal.resultaten").toInt()
     val formatter = TopResultFormatter()
-    val embeddingService = OllamaEmbeddingService(loadEmbeddingSettings())
+    val embeddingService = createEmbeddingService(loadEmbeddingSettings())
 
     PostgresDatabase(loadDatabaseSettings()).use { database ->
         // Zelfde index als de vergelijking; vectoren worden hergebruikt als ze er al staan.

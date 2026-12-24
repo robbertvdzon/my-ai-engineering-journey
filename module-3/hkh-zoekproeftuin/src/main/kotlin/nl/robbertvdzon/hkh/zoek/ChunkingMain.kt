@@ -12,7 +12,7 @@ import nl.robbertvdzon.hkh.zoek.chunk.impl.PostgresChunkVectorIndexer
 import nl.robbertvdzon.hkh.zoek.chunk.impl.WordChunkingService
 import nl.robbertvdzon.hkh.zoek.database.impl.PostgresDatabase
 import nl.robbertvdzon.hkh.zoek.database.loadDatabaseSettings
-import nl.robbertvdzon.hkh.zoek.embedding.impl.OllamaEmbeddingService
+import nl.robbertvdzon.hkh.zoek.embedding.impl.createEmbeddingService
 import nl.robbertvdzon.hkh.zoek.embedding.loadEmbeddingSettings
 import nl.robbertvdzon.hkh.zoek.impl.ChunkVectorSearchEngine
 import nl.robbertvdzon.hkh.zoek.impl.KeywordSearchEngine
@@ -50,7 +50,7 @@ fun main() {
     printLengthDistribution(documents, variants.map { it.chunkSize })
     checkOverlap(documents, chunker, variants)
 
-    val embeddingService = OllamaEmbeddingService(loadEmbeddingSettings())
+    val embeddingService = createEmbeddingService(loadEmbeddingSettings())
     PostgresDatabase(loadDatabaseSettings()).use { database ->
         PostgresSearchIndexer(database).build(
             SearchIndexSettings(schema = archive.schema, textSearchConfig = "dutch", normalizer = NoNormalization()),

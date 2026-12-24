@@ -8,7 +8,7 @@ import nl.robbertvdzon.hkh.zoek.cli.impl.TextRagResultFormatter
 import nl.robbertvdzon.hkh.zoek.database.Database
 import nl.robbertvdzon.hkh.zoek.database.impl.PostgresDatabase
 import nl.robbertvdzon.hkh.zoek.database.loadDatabaseSettings
-import nl.robbertvdzon.hkh.zoek.embedding.impl.OllamaEmbeddingService
+import nl.robbertvdzon.hkh.zoek.embedding.impl.createEmbeddingService
 import nl.robbertvdzon.hkh.zoek.embedding.loadEmbeddingSettings
 import nl.robbertvdzon.hkh.zoek.hybrid.loadHybridSettings
 import nl.robbertvdzon.hkh.zoek.impl.createHybridSearch
@@ -48,7 +48,7 @@ fun main() {
     val ragSettings = loadRagSettings()
     val llm = OpenRouterLlmClient(loadLlmSettings())
     val hybrid = loadHybridSettings()
-    val embeddingService = OllamaEmbeddingService(loadEmbeddingSettings())
+    val embeddingService = createEmbeddingService(loadEmbeddingSettings())
     val formatter = TextRagResultFormatter()
     val outcomes = mutableListOf<Pair<String, Outcome>>()
 
@@ -84,7 +84,7 @@ fun main() {
     printSummary(outcomes)
 }
 
-private fun runRealQuestions(database: Database, embeddingService: OllamaEmbeddingService, run: (String, List<ReferenceQuestion>) -> Unit) {
+private fun runRealQuestions(database: Database, embeddingService: nl.robbertvdzon.hkh.zoek.embedding.EmbeddingService, run: (String, List<ReferenceQuestion>) -> Unit) {
     val archive = loadArchiveSettings()
     val documents = TsvArchiveLoader(archive).load()
     PostgresSearchIndexer(database).build(

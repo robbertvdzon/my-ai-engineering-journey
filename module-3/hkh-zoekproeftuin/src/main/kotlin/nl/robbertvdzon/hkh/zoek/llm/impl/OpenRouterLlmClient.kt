@@ -27,6 +27,7 @@ class OpenRouterLlmClient(private val settings: LlmSettings) : LlmClient {
         val body = linkedMapOf<String, Any>(
             "model" to settings.model,
             "temperature" to settings.temperature,
+            "max_tokens" to settings.maxTokens,
             "messages" to listOf(
                 mapOf("role" to "system", "content" to systemPrompt),
                 mapOf("role" to "user", "content" to userPrompt),

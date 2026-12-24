@@ -22,11 +22,15 @@ class PostgresChunkVectorIndexer(
 ) : ChunkVectorIndexer {
 
     override fun build(schema: String, variant: String, documents: List<Document>, chunkSize: Int, overlap: Int): ChunkIndexReport {
+        val chunks = documents.flatMap { chunkingService.chunk(it, chunkSize, overlap) }
+        return buildFromChunks(schema, variant, documents.size, chunks)
+    }
+
+    override fun buildFromChunks(schema: String, variant: String, documents: Int, chunks: List<DocumentChunk>): ChunkIndexReport {
         val safeSchema = requireSafeName(schema)
         val model = embeddingService.model
         createTable(safeSchema)
 
-        val chunks = documents.flatMap { chunkingService.chunk(it, chunkSize, overlap) }
         val stored = storedHashes(safeSchema, variant, model)
         val changed = chunks.filter { stored[it.documentId to it.chunkIndex] != hash(it.tekst) }
 
@@ -38,7 +42,7 @@ class PostgresChunkVectorIndexer(
         deleteStale(safeSchema, variant, model, chunks)
 
         return ChunkIndexReport(
-            documents = documents.size,
+            documents = documents,
             splitDocuments = chunks.groupBy { it.documentId }.count { it.value.size > 1 },
             chunks = chunks.size,
             embedded = changed.size,

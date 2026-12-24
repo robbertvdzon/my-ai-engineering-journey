@@ -12,6 +12,9 @@ data class LlmSettings(
     val timeoutSeconds: Long,
     // Vraagt om een JSON-object als antwoord (response_format). Niet elk model ondersteunt dat.
     val jsonMode: Boolean,
+    // Bovengrens voor de lengte van het antwoord. OpenRouter reserveert tegoed voor de maximale lengte; zonder grens weigert
+    // het (status 402) aanvragen bij een klein tegoed, ook als het antwoord kort is.
+    val maxTokens: Int,
 )
 
 // Het model is te wisselen met ZOEK_LLM_MODEL, zodat een andere keuze geen bestand wijzigt.
@@ -23,6 +26,7 @@ fun loadLlmSettings(): LlmSettings {
         temperature = properties.setting("llm.temperature").toDouble(),
         timeoutSeconds = properties.setting("llm.timeout.seconden").toLong(),
         jsonMode = properties.setting("llm.json.modus").toBoolean(),
+        maxTokens = properties.setting("llm.max.tokens").toInt(),
     )
 }
 

@@ -18,4 +18,8 @@ data class ChunkIndexReport(
 interface ChunkVectorIndexer {
     // De variant is de naam waaronder de fragmenten staan, bijvoorbeeld "w100o25".
     fun build(schema: String, variant: String, documents: List<Document>, chunkSize: Int, overlap: Int): ChunkIndexReport
+
+    // Voor fragmenten die niet uit het artikel zelf komen, zoals een samenvatting of een feit: de aanroeper levert ze kant en klaar.
+    // `documents` is het aantal documenten waaruit ze komen (voor het rapport).
+    fun buildFromChunks(schema: String, variant: String, documents: Int, chunks: List<DocumentChunk>): ChunkIndexReport
 }

@@ -9,7 +9,7 @@ import nl.robbertvdzon.hkh.zoek.benchmark.impl.ReportPrinter
 import nl.robbertvdzon.hkh.zoek.benchmark.impl.SummaryService
 import nl.robbertvdzon.hkh.zoek.database.impl.PostgresDatabase
 import nl.robbertvdzon.hkh.zoek.database.loadDatabaseSettings
-import nl.robbertvdzon.hkh.zoek.embedding.impl.OllamaEmbeddingService
+import nl.robbertvdzon.hkh.zoek.embedding.impl.createEmbeddingService
 import nl.robbertvdzon.hkh.zoek.embedding.loadEmbeddingSettings
 import nl.robbertvdzon.hkh.zoek.impl.KeywordSearchEngine
 import nl.robbertvdzon.hkh.zoek.impl.PostgresSearchEngine
@@ -30,7 +30,7 @@ fun main() {
     val questions = TsvReferenceQuestionLoader(archive).load()
     println("Geladen: ${documents.size} documenten (${documents.groupingBy { it.id.substringBefore('/') }.eachCount()}), ${questions.size} referentievragen.\n")
 
-    val embeddingService = OllamaEmbeddingService(loadEmbeddingSettings())
+    val embeddingService = createEmbeddingService(loadEmbeddingSettings())
     PostgresDatabase(loadDatabaseSettings()).use { database ->
         PostgresSearchIndexer(database).build(
             SearchIndexSettings(schema = archive.schema, textSearchConfig = "dutch", normalizer = NoNormalization()),
