@@ -22,7 +22,7 @@ data class ArchiveSettings(
     val referenceQuestionsFile: String,
 )
 
-// De bestandslocatie kan met ZOEK_BRONMATERIAAL worden overschreven.
+// Overschrijven kan met ZOEK_BRONMATERIAAL (map), ZOEK_SELECTIE_PER_COLLECTIE (aantal of "alle") en ZOEK_BRON_SCHEMA.
 fun loadArchiveSettings(): ArchiveSettings {
     val properties = loadProperties("/bronmateriaal.properties")
     fun columns(key: String) = properties.setting(key).split(",").map { it.trim().toInt() }
@@ -30,7 +30,7 @@ fun loadArchiveSettings(): ArchiveSettings {
     return ArchiveSettings(
         directory = properties.setting("map", "ZOEK_BRONMATERIAAL"),
         charset = properties.setting("codering"),
-        perCollection = properties.setting("selectie.per.collectie").toInt(),
+        perCollection = properties.setting("selectie.per.collectie", "ZOEK_SELECTIE_PER_COLLECTIE").let { if (it == "alle") Int.MAX_VALUE else it.toInt() },
         emptyTitlePrefix = properties.setting("leeg.titel.begint.met"),
         collections = properties.setting("collecties").split(",").map { it.trim() }.map { name ->
             CollectionColumns(
@@ -41,7 +41,7 @@ fun loadArchiveSettings(): ArchiveSettings {
                 textColumns = columns("$name.tekst"),
             )
         },
-        schema = properties.setting("schema"),
+        schema = properties.setting("schema", "ZOEK_BRON_SCHEMA"),
         referenceQuestionsFile = properties.setting("referentievragen"),
     )
 }
