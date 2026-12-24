@@ -6,6 +6,8 @@ data class QuestionReport(
     val question: ReferenceQuestion,
     val results: List<SearchResult>,
     val searchTimeMs: Double,
+    // Tijd per stap, alleen voor zoekmachines die uit stappen bestaan (zie MeasuredSearchEngine).
+    val stepTimingsMs: Map<String, Double> = emptyMap(),
 ) {
     val foundRequired: List<String>
         get() = question.requiredSourceIds.filter { id -> results.any { it.document.id == id } }

@@ -14,8 +14,15 @@ class ComparisonPrinter(private val k: Int) {
         val rows = summaries.map {
             "| ${it.engineName} | ${number(it.recallAtK, 2)} | ${number(it.precisionAtK, 2)} | ${number(it.averageTimeMs, 3)} ms | ${it.hitsWithoutSource} |"
         }
-        return (listOf(header, separator) + rows + listOf("") + definitions()).joinToString("\n")
+        return (listOf(header, separator) + rows + stepTimings(summaries) + listOf("") + definitions()).joinToString("\n")
     }
+
+    // Alleen zoekmachines met stappen krijgen hier een regel; de totale zoektijd in de tabel is de som van de stappen.
+    private fun stepTimings(summaries: List<EngineSummary>): List<String> =
+        summaries.filter { it.averageStepTimingsMs.isNotEmpty() }.flatMap { summary ->
+            listOf("", "Zoektijd per stap, ${summary.engineName} (gemiddeld per vraag):") +
+                summary.averageStepTimingsMs.map { (step, ms) -> "- $step: ${number(ms, 3)} ms" }
+        }
 
     // De definities horen bij de cijfers: Precision@k wordt vaak met een vaste noemer k berekend, wij niet.
     private fun definitions() = listOf(

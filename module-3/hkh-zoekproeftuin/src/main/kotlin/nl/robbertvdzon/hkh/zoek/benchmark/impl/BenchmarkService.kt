@@ -1,5 +1,6 @@
 package nl.robbertvdzon.hkh.zoek.benchmark.impl
 
+import nl.robbertvdzon.hkh.zoek.MeasuredSearchEngine
 import nl.robbertvdzon.hkh.zoek.SearchEngine
 import nl.robbertvdzon.hkh.zoek.benchmark.Benchmark
 import nl.robbertvdzon.hkh.zoek.benchmark.QuestionReport
@@ -17,7 +18,8 @@ class BenchmarkService : Benchmark {
             val start = System.nanoTime()
             val results = engine.search(question.query)
             val elapsed = System.nanoTime() - start
-            QuestionReport(question, results, elapsed / NANOS_PER_MS)
+            val steps = (engine as? MeasuredSearchEngine)?.lastStepTimingsMs.orEmpty()
+            QuestionReport(question, results, elapsed / NANOS_PER_MS, steps)
         }
     }
 }

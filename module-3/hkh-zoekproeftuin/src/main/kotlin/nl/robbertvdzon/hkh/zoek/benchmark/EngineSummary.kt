@@ -8,4 +8,6 @@ data class EngineSummary(
     val averageTimeMs: Double,
     // Treffers bij vragen waar geen bron het antwoord geeft. Elke treffer daar is ruis.
     val hitsWithoutSource: Int,
+    // Gemiddelde tijd per stap, leeg bij zoekmachines zonder stappen.
+    val averageStepTimingsMs: Map<String, Double> = emptyMap(),
 )

@@ -39,3 +39,11 @@ Draai de grensgevallen van R2p (stemming, 12 tegenover 12A, afgebroken woorden, 
 ```sh
 mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.ExperimentMainKt
 ```
+
+Vectorzoeken (R3p) gebruikt een lokale Ollama met `bge-m3` (`ollama pull bge-m3`); het model staat in `zoekproeftuin.properties` en is te wisselen met `ZOEK_EMBEDDING_MODEL`. De vergelijking op fictieve data (Main, hierboven) bevat nu ook `pgvector`.
+
+Vergelijk op de echte data: 100 vaste records per collectie (700) uit `module-3/hkh-zoekproeftuin/bronmateriaal/` (bestanden en `referentievragen.tsv` staan alleen lokaal, niet in git).
+
+```sh
+mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.EchteDataMainKt
+```

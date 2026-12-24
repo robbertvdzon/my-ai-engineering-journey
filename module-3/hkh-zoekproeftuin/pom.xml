@@ -29,6 +29,12 @@
             <artifactId>postgresql</artifactId>
             <version>42.7.10</version>
         </dependency>
+        <!-- JSON lezen en schrijven voor het gesprek met Ollama -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>2.18.2</version>
+        </dependency>
     </dependencies>
 
     <build>

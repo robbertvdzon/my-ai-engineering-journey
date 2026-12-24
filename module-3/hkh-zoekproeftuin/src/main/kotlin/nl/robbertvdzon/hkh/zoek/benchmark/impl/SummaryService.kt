@@ -30,8 +30,12 @@ class SummaryService : Summarizer {
             precisionAtK = precisions.averageOrZero(),
             averageTimeMs = reports.map { it.searchTimeMs }.averageOrZero(),
             hitsWithoutSource = reports.filter { it.question.requiredSourceIds.isEmpty() }.sumOf { it.results.size },
+            averageStepTimingsMs = averageSteps(reports),
         )
     }
+
+    private fun averageSteps(reports: List<QuestionReport>): Map<String, Double> =
+        reports.flatMap { it.stepTimingsMs.entries }.groupBy({ it.key }, { it.value }).mapValues { it.value.average() }
 
     private fun hitsInTop(report: QuestionReport, k: Int): List<String> =
         report.results.take(k).map { it.document.id }.filter { it in report.question.requiredSourceIds }

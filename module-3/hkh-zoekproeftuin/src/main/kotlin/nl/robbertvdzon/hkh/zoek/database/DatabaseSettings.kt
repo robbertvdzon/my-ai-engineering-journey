@@ -1,6 +1,7 @@
 package nl.robbertvdzon.hkh.zoek.database
 
-import java.util.Properties
+import nl.robbertvdzon.hkh.zoek.settings.loadProperties
+import nl.robbertvdzon.hkh.zoek.settings.setting
 
 data class DatabaseSettings(
     val url: String,
@@ -8,21 +9,12 @@ data class DatabaseSettings(
     val password: String,
 )
 
-private const val CONFIG_FILE = "/zoekproeftuin.properties"
-
 // De waarden staan in zoekproeftuin.properties; omgevingsvariabelen gaan voor.
 fun loadDatabaseSettings(): DatabaseSettings {
-    val properties = Properties()
-    val stream = DatabaseSettings::class.java.getResourceAsStream(CONFIG_FILE)
-        ?: error("Configuratiebestand $CONFIG_FILE niet gevonden")
-    stream.use { properties.load(it) }
-
-    fun setting(key: String, environment: String): String =
-        System.getenv(environment) ?: properties.getProperty(key) ?: error("Instelling '$key' ontbreekt")
-
+    val properties = loadProperties("/zoekproeftuin.properties")
     return DatabaseSettings(
-        url = setting("database.url", "ZOEK_DB_URL"),
-        user = setting("database.user", "ZOEK_DB_USER"),
-        password = setting("database.password", "ZOEK_DB_PASSWORD"),
+        url = properties.setting("database.url", "ZOEK_DB_URL"),
+        user = properties.setting("database.user", "ZOEK_DB_USER"),
+        password = properties.setting("database.password", "ZOEK_DB_PASSWORD"),
     )
 }

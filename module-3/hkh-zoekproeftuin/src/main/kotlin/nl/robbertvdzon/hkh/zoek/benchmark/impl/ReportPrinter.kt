@@ -24,6 +24,7 @@ class ReportPrinter {
         // Bij vragen zonder bron is dit de interessante regel: alles wat hier staat, is ruis.
         if (report.extraSourceIds.isNotEmpty()) lines += "Niet vereist, wel gevonden: ${report.extraSourceIds.joinToString()}"
         lines += "Zoektijd: ${String.format(DUTCH, "%.3f", report.searchTimeMs)} ms"
+        report.stepTimingsMs.forEach { (step, ms) -> lines += "  - $step: ${String.format(DUTCH, "%.3f", ms)} ms" }
         return lines.joinToString("\n")
     }
 
