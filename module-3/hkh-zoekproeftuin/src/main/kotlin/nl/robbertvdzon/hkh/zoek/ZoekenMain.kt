@@ -40,7 +40,7 @@ private const val NANOS_PER_MS = 1_000_000.0
 // Een vraag intypen is genoeg. Eigen zoektermen voor trefwoorden, PostgreSQL en fuzzy: "vraag | term een; term twee".
 // "#3" toont de volledige brontekst van resultaat 3 uit de laatste lijst. Stoppen: lege regel of "stop".
 // "/rag vraag" laat een taalmodel (OpenRouter) de vraag beantwoorden op de beste bronnen, met controle van het antwoord.
-// Daarvoor moet je zelf OPENROUTER_API_KEY zetten. LET OP: de brontekst van die bronnen gaat dan naar OpenRouter.
+// Daarvoor moet je zelf OPENROUTER_TOKEN of OPENROUTER_API_KEY zetten. LET OP: de brontekst van die bronnen gaat dan naar OpenRouter.
 // De reranker wordt overgeslagen als hij niet draait (start-reranker.sh).
 fun main() {
     val archive = loadArchiveSettings()
@@ -107,7 +107,7 @@ fun main() {
                 val ragTerms = if ('|' in line) line.substringAfter('|').split(';').map { it.trim() }.filter { it.isNotEmpty() }
                 else extractor.extract(ragQuestion)
                 if (!apiKeyAvailable()) {
-                    println("Zet eerst zelf je OpenRouter-sleutel in de omgevingsvariabele OPENROUTER_API_KEY en start de CLI opnieuw.")
+                    println("Zet eerst zelf je OpenRouter-sleutel in de omgevingsvariabele OPENROUTER_TOKEN of OPENROUTER_API_KEY en start de CLI opnieuw.")
                 } else {
                     val result = try {
                         ragService.answer(SearchQuery(ragQuestion, ragTerms))

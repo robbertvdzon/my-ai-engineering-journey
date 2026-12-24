@@ -37,7 +37,7 @@ private const val CONFLICT_QUESTION = "Welke bronnen spreken elkaar tegen over d
 
 // R6p: beantwoordt de vijf fictieve vragen (F1–F4) en de tien HKH-referentievragen met RAG en toont per vraag het
 // antwoord, de controle, de snelheid en de kosten. Het taalmodel staat in zoekproeftuin.properties (ZOEK_LLM_MODEL).
-// Vereist: OPENROUTER_API_KEY (door jou gezet), start-database.sh en Ollama met bge-m3.
+// Vereist: OPENROUTER_TOKEN of OPENROUTER_API_KEY (door jou gezet), start-database.sh en Ollama met bge-m3.
 // LET OP: de brontekst gaat naar OpenRouter. De fictieve vragen bevatten geen echte gegevens; voor de echte HKH-vragen
 // vraagt dit programma eerst om bevestiging (of zet ZOEK_RAG_ECHTE_DATA=ja om die vraag over te slaan).
 fun main() {

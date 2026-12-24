@@ -3,7 +3,7 @@ package nl.robbertvdzon.hkh.zoek.llm
 import nl.robbertvdzon.hkh.zoek.settings.loadProperties
 import nl.robbertvdzon.hkh.zoek.settings.setting
 
-// De API-sleutel hoort hier bewust niet bij: die staat alleen in de omgevingsvariabele OPENROUTER_API_KEY,
+// De API-sleutel hoort hier bewust niet bij: die staat alleen in een omgevingsvariabele (OPENROUTER_TOKEN of OPENROUTER_API_KEY),
 // nooit in een bestand of in de repository.
 data class LlmSettings(
     val url: String,
@@ -26,6 +26,10 @@ fun loadLlmSettings(): LlmSettings {
     )
 }
 
-const val API_KEY_VARIABLE = "OPENROUTER_API_KEY"
+// Eerst OPENROUTER_TOKEN, anders OPENROUTER_API_KEY.
+val API_KEY_VARIABLES = listOf("OPENROUTER_TOKEN", "OPENROUTER_API_KEY")
+val API_KEY_VARIABLE = API_KEY_VARIABLES.joinToString(" of ")
 
-fun apiKeyAvailable(): Boolean = !System.getenv(API_KEY_VARIABLE).isNullOrBlank()
+fun apiKeyOrNull(): String? = API_KEY_VARIABLES.firstNotNullOfOrNull { System.getenv(it)?.takeIf { value -> value.isNotBlank() } }
+
+fun apiKeyAvailable(): Boolean = apiKeyOrNull() != null

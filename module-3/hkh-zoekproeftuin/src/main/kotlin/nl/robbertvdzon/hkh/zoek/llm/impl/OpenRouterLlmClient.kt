@@ -2,6 +2,7 @@ package nl.robbertvdzon.hkh.zoek.llm.impl
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import nl.robbertvdzon.hkh.zoek.llm.API_KEY_VARIABLE
+import nl.robbertvdzon.hkh.zoek.llm.apiKeyOrNull
 import nl.robbertvdzon.hkh.zoek.llm.LlmClient
 import nl.robbertvdzon.hkh.zoek.llm.LlmResponse
 import nl.robbertvdzon.hkh.zoek.llm.LlmSettings
@@ -14,13 +15,13 @@ import java.time.Duration
 private const val NANOS_PER_MS = 1_000_000.0
 
 // OpenRouter (OpenAI-compatibel, POST /chat/completions). LET OP: de prompts, dus ook de brontekst, verlaten
-// de computer en gaan naar OpenRouter en het gekozen model. De sleutel komt alleen uit OPENROUTER_API_KEY.
+// de computer en gaan naar OpenRouter en het gekozen model. De sleutel komt alleen uit een omgevingsvariabele.
 class OpenRouterLlmClient(private val settings: LlmSettings) : LlmClient {
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build()
     private val mapper = ObjectMapper()
 
     override fun complete(systemPrompt: String, userPrompt: String): LlmResponse {
-        val apiKey = System.getenv(API_KEY_VARIABLE)?.takeIf { it.isNotBlank() }
+        val apiKey = apiKeyOrNull()
             ?: error("Zet je OpenRouter-sleutel zelf in de omgevingsvariabele $API_KEY_VARIABLE (die lees ik nergens anders uit).")
 
         val body = linkedMapOf<String, Any>(

@@ -66,7 +66,7 @@ Hybrid search en reranking vergelijken (R5p): FTS, fuzzy en vectorzoeken apart, 
 mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.HybridMainKt
 ```
 
-RAG (R6p): een taalmodel beantwoordt een vraag op de beste 10 bronnen van hybrid search (variant B), als JSON met status (`ANSWERED`, `CONFLICTING`, `INSUFFICIENT_EVIDENCE`) en beweringen met bron en letterlijk bewijs. Kotlin controleert de JSON, de bron-ID's en of het bewijs letterlijk in de bron staat; afgekeurde antwoorden worden apart gemeld. Model, aantal bronnen en afkapping staan in `zoekproeftuin.properties` (`llm.*`, `rag.*`; model te wisselen met `ZOEK_LLM_MODEL`). De API-sleutel zet je zelf in `OPENROUTER_API_KEY` en staat nergens in een bestand. **De brontekst gaat dan naar OpenRouter.**
+RAG (R6p): een taalmodel beantwoordt een vraag op de beste 10 bronnen van hybrid search (variant B), als JSON met status (`ANSWERED`, `CONFLICTING`, `INSUFFICIENT_EVIDENCE`) en beweringen met bron en letterlijk bewijs. Kotlin controleert de JSON, de bron-ID's en of het bewijs letterlijk in de bron staat; afgekeurde antwoorden worden apart gemeld. Model, aantal bronnen en afkapping staan in `zoekproeftuin.properties` (`llm.*`, `rag.*`; model te wisselen met `ZOEK_LLM_MODEL`). De API-sleutel zet je zelf in `OPENROUTER_TOKEN` (of `OPENROUTER_API_KEY`) en staat nergens in een bestand. **De brontekst gaat dan naar OpenRouter.**
 
 ```sh
 # Controle van de validatie zonder netwerk (nep-model)
