@@ -4,22 +4,24 @@ import nl.robbertvdzon.hkh.zoek.database.Database
 import nl.robbertvdzon.hkh.zoek.database.DatabaseSettings
 import java.sql.Connection
 import java.sql.DriverManager
+import java.util.concurrent.ConcurrentHashMap
 
-// Eén verbinding die blijft openstaan. Anders meet de benchmark vooral het opzetten van een verbinding.
-// Niet geschikt voor meerdere threads tegelijk; dat is in de proeftuin ook niet nodig.
+// Eén verbinding per thread die blijft openstaan. Anders meet de benchmark vooral het opzetten van een verbinding,
+// en zouden zoekmachines die tegelijk zoeken (hybrid search) op elkaar wachten.
+// Een verbinding wordt nooit door twee threads tegelijk gebruikt.
 class PostgresDatabase(private val settings: DatabaseSettings) : Database {
-    private var connection: Connection? = null
+    private val connections = ConcurrentHashMap<Long, Connection>()
 
-    @Synchronized
     override fun <T> withConnection(block: (Connection) -> T): T {
-        val open = connection?.takeUnless { it.isClosed }
-            ?: DriverManager.getConnection(settings.url, settings.user, settings.password).also { connection = it }
+        val threadId = Thread.currentThread().threadId()
+        val open = connections.compute(threadId) { _, existing ->
+            existing?.takeUnless { it.isClosed } ?: DriverManager.getConnection(settings.url, settings.user, settings.password)
+        }!!
         return block(open)
     }
 
-    @Synchronized
     override fun close() {
-        connection?.close()
-        connection = null
+        connections.values.forEach { it.close() }
+        connections.clear()
     }
 }

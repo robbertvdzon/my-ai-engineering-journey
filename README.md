@@ -59,3 +59,9 @@ Chunking vergelijken (R4p): vectorzoeken op hele documenten (A) en op fragmenten
 ```sh
 mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.ChunkingMainKt
 ```
+
+Hybrid search en reranking vergelijken (R5p): FTS, fuzzy en vectorzoeken apart, vier RRF-varianten (gewichten en RRF-constante in `zoekproeftuin.properties`) en een reranker op de beste variant. Recall@3/10/50/alle, Precision@3/10/50 en zoektijd. Voor de reranker eerst `module-3/hkh-zoekproeftuin/start-reranker.sh` starten (lokale llama-server met bge-reranker-v2-m3; het modelbestand staat buiten de repository, zie het script). De interactieve CLI (`ZoekenMainKt`) toont daarna ook de hybride lijst met de positie per zoekmachine, de lijst na reranking en met `#<nummer>` de brontekst. Voor het volledige archief: `ZOEK_SELECTIE_PER_COLLECTIE=alle` en `ZOEK_BRON_SCHEMA=volledig`.
+
+```sh
+mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.HybridMainKt
+```
