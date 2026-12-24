@@ -53,3 +53,9 @@ Zelf vragen stellen: de tien beste resultaten van alle drie de zoekmachines, met
 ```sh
 mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.ZoekenMainKt
 ```
+
+Chunking vergelijken (R4p): vectorzoeken op hele documenten (A) en op fragmenten van 100 en 400 woorden. De varianten staan in `zoekproeftuin.properties`. Voor het volledige archief: zet `ZOEK_SELECTIE_PER_COLLECTIE=alle` en `ZOEK_BRON_SCHEMA=volledig` ervoor.
+
+```sh
+mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.ChunkingMainKt
+```

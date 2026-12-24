@@ -5,4 +5,6 @@ package nl.robbertvdzon.hkh.zoek
 data class SearchResult(
     val document: Document,
     val score: Double,
+    // Het stuk tekst dat het resultaat opleverde, voor zoekmachines die op fragmenten zoeken. Anders null.
+    val fragment: String? = null,
 )

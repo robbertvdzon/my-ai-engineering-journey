@@ -3,6 +3,7 @@ package nl.robbertvdzon.hkh.zoek.benchmark.impl
 import nl.robbertvdzon.hkh.zoek.benchmark.QuestionReport
 import java.util.Locale
 
+private const val FRAGMENT_LENGTH = 140
 private val DUTCH = Locale.forLanguageTag("nl-NL")
 
 // Zet de rapporten om in leesbare tekst, in het formaat van de opdracht.
@@ -17,6 +18,7 @@ class ReportPrinter {
         if (report.results.isEmpty()) lines += "Geen treffers."
         report.results.forEachIndexed { index, result ->
             lines += "${index + 1}. ${result.document.id} — score ${score(result.score)}"
+            result.fragment?.let { lines += "     fragment: ${it.replace(Regex("\\s+"), " ").take(FRAGMENT_LENGTH)}" }
         }
 
         lines += ""

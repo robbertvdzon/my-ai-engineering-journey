@@ -15,7 +15,7 @@ class TopResultFormatter : ResultFormatter {
         if (results.isEmpty()) return "$header\n  (niets gevonden)"
         val rows = results.mapIndexed { index, result ->
             val document = result.document
-            val description = document.tekst.lines().drop(1).joinToString(" · ").take(DESCRIPTION_LENGTH)
+            val description = (result.fragment ?: document.tekst.lines().drop(1).joinToString(" · ")).replace(Regex("\\s+"), " ").take(DESCRIPTION_LENGTH)
             "${(index + 1).toString().padStart(2)}. ${document.id}  (score ${score(result.score)})\n" +
                 "    ${document.titel}\n" +
                 "    $description"
