@@ -3,6 +3,7 @@ package nl.robbertvdzon.hkh.zoek
 import nl.robbertvdzon.hkh.zoek.archive.impl.TsvArchiveLoader
 import nl.robbertvdzon.hkh.zoek.archive.loadArchiveSettings
 import nl.robbertvdzon.hkh.zoek.cli.impl.StopwordTermExtractor
+import nl.robbertvdzon.hkh.zoek.cli.impl.TextRagResultFormatter
 import nl.robbertvdzon.hkh.zoek.cli.impl.TopHybridFormatter
 import nl.robbertvdzon.hkh.zoek.cli.impl.TopResultFormatter
 import nl.robbertvdzon.hkh.zoek.database.impl.PostgresDatabase
@@ -12,6 +13,13 @@ import nl.robbertvdzon.hkh.zoek.embedding.loadEmbeddingSettings
 import nl.robbertvdzon.hkh.zoek.hybrid.HybridComponent
 import nl.robbertvdzon.hkh.zoek.hybrid.loadHybridSettings
 import nl.robbertvdzon.hkh.zoek.impl.HybridSearchEngine
+import nl.robbertvdzon.hkh.zoek.impl.createHybridSearch
+import nl.robbertvdzon.hkh.zoek.llm.apiKeyAvailable
+import nl.robbertvdzon.hkh.zoek.llm.impl.OpenRouterLlmClient
+import nl.robbertvdzon.hkh.zoek.llm.loadLlmSettings
+import nl.robbertvdzon.hkh.zoek.rag.impl.DefaultRagService
+import nl.robbertvdzon.hkh.zoek.rag.impl.JsonAnswerValidator
+import nl.robbertvdzon.hkh.zoek.rag.loadRagSettings
 import nl.robbertvdzon.hkh.zoek.impl.KeywordSearchEngine
 import nl.robbertvdzon.hkh.zoek.impl.PostgresSearchEngine
 import nl.robbertvdzon.hkh.zoek.impl.PostgresTrigramSearchEngine
@@ -31,6 +39,8 @@ private const val NANOS_PER_MS = 1_000_000.0
 // ZOEK_BRON_SCHEMA=volledig) met alle zoekmachines, de hybride combinatie (RRF) en reranking.
 // Een vraag intypen is genoeg. Eigen zoektermen voor trefwoorden, PostgreSQL en fuzzy: "vraag | term een; term twee".
 // "#3" toont de volledige brontekst van resultaat 3 uit de laatste lijst. Stoppen: lege regel of "stop".
+// "/rag vraag" laat een taalmodel (OpenRouter) de vraag beantwoorden op de beste bronnen, met controle van het antwoord.
+// Daarvoor moet je zelf OPENROUTER_API_KEY zetten. LET OP: de brontekst van die bronnen gaat dan naar OpenRouter.
 // De reranker wordt overgeslagen als hij niet draait (start-reranker.sh).
 fun main() {
     val archive = loadArchiveSettings()
@@ -71,6 +81,14 @@ fun main() {
         var rerankerAvailable = true
         val hybridFormatter = TopHybridFormatter()
         var lastShown: List<SearchResult> = emptyList()
+        val ragSettings = loadRagSettings()
+        val ragService = DefaultRagService(
+            createHybridSearch(ragSettings.variantId, hybridSettings, database, embeddingService, archive.schema),
+            OpenRouterLlmClient(loadLlmSettings()),
+            JsonAnswerValidator(),
+            ragSettings,
+        )
+        val ragFormatter = TextRagResultFormatter()
 
         println("${documents.size} records geladen, model ${embeddingService.model}. Typ een vraag (lege regel = stoppen).")
         while (true) {
@@ -81,6 +99,27 @@ fun main() {
                 val number = line.removePrefix("#").trim().toIntOrNull()
                 if (number == null || number !in 1..lastShown.size) println("Typ #<nummer> met een nummer uit de laatste lijst (1-${lastShown.size}).")
                 else println(hybridFormatter.formatSource(number, lastShown[number - 1]))
+                continue
+            }
+
+            if (line.startsWith("/rag ")) {
+                val ragQuestion = line.removePrefix("/rag ").substringBefore('|').trim()
+                val ragTerms = if ('|' in line) line.substringAfter('|').split(';').map { it.trim() }.filter { it.isNotEmpty() }
+                else extractor.extract(ragQuestion)
+                if (!apiKeyAvailable()) {
+                    println("Zet eerst zelf je OpenRouter-sleutel in de omgevingsvariabele OPENROUTER_API_KEY en start de CLI opnieuw.")
+                } else {
+                    val result = try {
+                        ragService.answer(SearchQuery(ragQuestion, ragTerms))
+                    } catch (e: Exception) {
+                        println("RAG mislukt: ${e.message}")
+                        null
+                    }
+                    if (result != null) {
+                        println("\n" + ragFormatter.format(result))
+                        lastShown = result.sources
+                    }
+                }
                 continue
             }
 

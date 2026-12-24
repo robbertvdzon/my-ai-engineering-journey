@@ -1,0 +1,31 @@
+package nl.robbertvdzon.hkh.zoek.llm
+
+import nl.robbertvdzon.hkh.zoek.settings.loadProperties
+import nl.robbertvdzon.hkh.zoek.settings.setting
+
+// De API-sleutel hoort hier bewust niet bij: die staat alleen in de omgevingsvariabele OPENROUTER_API_KEY,
+// nooit in een bestand of in de repository.
+data class LlmSettings(
+    val url: String,
+    val model: String,
+    val temperature: Double,
+    val timeoutSeconds: Long,
+    // Vraagt om een JSON-object als antwoord (response_format). Niet elk model ondersteunt dat.
+    val jsonMode: Boolean,
+)
+
+// Het model is te wisselen met ZOEK_LLM_MODEL, zodat een andere keuze geen bestand wijzigt.
+fun loadLlmSettings(): LlmSettings {
+    val properties = loadProperties("/zoekproeftuin.properties")
+    return LlmSettings(
+        url = properties.setting("llm.url", "ZOEK_LLM_URL"),
+        model = properties.setting("llm.model", "ZOEK_LLM_MODEL"),
+        temperature = properties.setting("llm.temperature").toDouble(),
+        timeoutSeconds = properties.setting("llm.timeout.seconden").toLong(),
+        jsonMode = properties.setting("llm.json.modus").toBoolean(),
+    )
+}
+
+const val API_KEY_VARIABLE = "OPENROUTER_API_KEY"
+
+fun apiKeyAvailable(): Boolean = !System.getenv(API_KEY_VARIABLE).isNullOrBlank()
