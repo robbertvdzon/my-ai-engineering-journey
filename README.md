@@ -47,3 +47,9 @@ Vergelijk op de echte data: 100 vaste records per collectie (700) uit `module-3/
 ```sh
 mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.EchteDataMainKt
 ```
+
+Zelf vragen stellen: de tien beste resultaten van alle drie de zoekmachines, met titel, beschrijving, bronnummer en score. Eigen zoektermen voor trefwoorden en PostgreSQL kan met `vraag | term een; term twee`.
+
+```sh
+mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.ZoekenMainKt
+```
