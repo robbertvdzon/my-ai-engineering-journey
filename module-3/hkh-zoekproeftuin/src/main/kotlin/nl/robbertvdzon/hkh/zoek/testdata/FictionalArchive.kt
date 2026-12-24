@@ -23,3 +23,15 @@ val referenceQuestions = listOf(
     ),
     ReferenceQuestion(SearchQuery("Wat was de omzet in 1962?", listOf("omzet", "1962")), emptyList()),
 )
+
+// Grensgevallen voor de experimenten van R2p. De hoofdbenchmark gebruikt alleen F1–F4,
+// zodat de vijf vragen steeds op dezelfde bronnen worden gemeten.
+val boundaryDocuments = listOf(
+    Document("F5", "Bewoner Oostrum", "1965", "De heer Oostrum woonde aan de Kade 12."),
+    Document("F6", "Bewoner Oostrom", "1966", "De heer Oostrom woonde aan de Kade 12A."),
+    Document("F7", "Winkeliers", "1967", "Verschillende winkeliers bezochten de bakkerijen."),
+    // De regelovergang staat midden in het woord, zoals een OCR-scan van een krant dat geeft.
+    Document("F8", "Opening bakkerij", "1962", "De bak-\nkerij werd in 1962 geopend."),
+)
+
+val extendedDocuments = fictionalDocuments + boundaryDocuments

@@ -16,7 +16,7 @@ class ReportPrinter {
 
         if (report.results.isEmpty()) lines += "Geen treffers."
         report.results.forEachIndexed { index, result ->
-            lines += "${index + 1}. ${result.document.id} — score ${result.score}"
+            lines += "${index + 1}. ${result.document.id} — score ${score(result.score)}"
         }
 
         lines += ""
@@ -26,6 +26,10 @@ class ReportPrinter {
         lines += "Zoektijd: ${String.format(DUTCH, "%.3f", report.searchTimeMs)} ms"
         return lines.joinToString("\n")
     }
+
+    // Hele getallen zonder decimalen (de punten van de trefwoordzoeker), de rest met drie decimalen.
+    private fun score(value: Double) =
+        if (value % 1.0 == 0.0) value.toInt().toString() else String.format(DUTCH, "%.3f", value)
 
     private fun coverage(report: QuestionReport): String {
         val required = report.question.requiredSourceIds
