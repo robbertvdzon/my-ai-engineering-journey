@@ -22,6 +22,8 @@ mvn -pl module-1/tik-tak compile exec:java
 
 ## Module 3 · HKH-zoekproeftuin
 
+Module 3 is afgerond. [Architectuur en eindresultaten](module-3/hkh-zoekproeftuin/ARCHITECTUUR.md) · [Overdracht voor de zelfstandige vervolg-POC](module-3/hkh-zoekproeftuin/POC-OVERDRACHT.md).
+
 Een zelfstandige Kotlin-proeftuin om zoektechnieken op dezelfde vragen en bronnen te vergelijken. Start eerst de lokale database (Docker, alleen bereikbaar vanaf deze computer).
 
 ```sh
