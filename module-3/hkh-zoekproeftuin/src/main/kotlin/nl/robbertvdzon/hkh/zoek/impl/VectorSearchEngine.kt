@@ -31,6 +31,16 @@ class VectorSearchEngine(
         val vector = embeddingService.embed(query.vraag)
         val embedMs = (System.nanoTime() - embedStart) / NANOS_PER_MS
 
+        val searchStart = System.nanoTime()
+        val results = searchVector(vector)
+        val searchMs = (System.nanoTime() - searchStart) / NANOS_PER_MS
+
+        lastStepTimingsMs = linkedMapOf("Vraag omzetten naar vector" to embedMs, "Zoeken in PostgreSQL" to searchMs)
+        return results
+    }
+
+    // Zoeken met een vector die al berekend is (voor de vergelijking met HNSW en voor de cache).
+    fun searchVector(vector: FloatArray): List<SearchResult> {
         // <=> is cosinusafstand: 0 = zelfde richting, 2 = tegengesteld. De score is 1 - afstand: hoger = dichterbij.
         // De vraagvector wordt in een subquery één keer uit de tekst gelezen. Zonder dat doet PostgreSQL het per document
         // opnieuw (1024 getallen inlezen, 700 keer), en dat kostte ruim 100 ms in plaats van een paar.
@@ -43,10 +53,8 @@ class VectorSearchEngine(
             ORDER BY e.embedding <=> q.vector, d.id
             LIMIT ?
         """.trimIndent()
-
-        val searchStart = System.nanoTime()
         val literal = toVectorLiteral(vector)
-        val results = database.withConnection { connection ->
+        return database.withConnection { connection ->
             connection.prepareStatement(sql).use { statement ->
                 statement.setString(1, literal)
                 statement.setString(2, embeddingService.model)
@@ -54,9 +62,5 @@ class VectorSearchEngine(
                 statement.executeQuery().use { rows -> readResults(rows) }
             }
         }
-        val searchMs = (System.nanoTime() - searchStart) / NANOS_PER_MS
-
-        lastStepTimingsMs = linkedMapOf("Vraag omzetten naar vector" to embedMs, "Zoeken in PostgreSQL" to searchMs)
-        return results
     }
 }

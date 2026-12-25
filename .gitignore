@@ -5,3 +5,6 @@ prive/
 target/
 saved-models/
 data/
+
+# Lokaal HKH-bronmateriaal
+/module-3/hkh-zoekproeftuin/bronmateriaal/
