@@ -199,3 +199,15 @@ Per bron (tegelijk): full-text 8,7 ms, graph 23 ms, vector 41 ms, fuzzy 242 ms. 
 Op de pool van 104 artikelen (47 vragen) is hybrid al zo goed als verzadigd (Recall@10 0,996); graph erbij verandert daar niets, de router is met 40 ms iets sneller maar met Recall@10 0,909 minder volledig, en alleen graph haalt 0,501.
 
 **Onderzoeksvraag**: hybrid search is 10× sneller geworden (2,4 s naar 245 ms gemiddeld, bronnen en eerste feiten na enkele tot tientallen milliseconden), maar de kwaliteit wordt er niet door beter of slechter: Recall@10 0,69 en bij de helft van de vragen staat de eerste bron goed. Gemiddeld ligt het binnen enkele honderden milliseconden, het p95 (650 ms) niet, door de fuzzy search op algemene woorden. De graph helpt waar een vraag over een bekende entiteit gaat (eerste goed 0,51 naar 0,68 op het hele archief), maar dekt maar 104 artikelen. De router is sneller bij feitvragen (119 tegenover 243 ms) maar geeft een lagere recall (0,67 tegenover 0,69): hij hoort feiten te tonen met bronnen, niet de zoekresultaten te vervangen. Een volgende stap: fuzzy alleen als full-text en vector weinig opleveren, en de graph voor het hele archief bouwen.
+
+### R10p · Eindopdracht: onafhankelijke eindtest en architectuur
+
+Het ontwerp met onderbouwing staat in [ARCHITECTUUR.md](module-3/hkh-zoekproeftuin/ARCHITECTUUR.md). De 50 testvragen (`bronmateriaal/eindtest-*.tsv`, niet in git) hebben vooraf vastgelegde bronnen en referentieantwoorden; het kasboek met modelaanroepen (`eindtest-kasboek.jsonl`) staat ook in de genegeerde map, zodat een herhaalde run niets opnieuw betaalt.
+
+```sh
+mvn -o -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.EindtestZoekMainKt      # stap 2: zoekstrategieën
+mvn -o -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.EindtestAntwoordMainKt  # stap 3: drie modellen (betaald, budget eindtest.budget.usd)
+mvn -o -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.EindtestControleMainKt  # stap 4: broncontrole
+```
+
+Belangrijkste uitkomsten (45 vragen met bronnen, 19.985 records): vector HNSW Recall@10 0,61 in 46 ms; hybrid met fuzzy 0,60 in 1,3 s; selectieve hybrid 0,55; graph voegt niets toe (dekking 104 artikelen); full-text 0,34. Antwoorden: Haiku 1,33, Gemini Flash 1,38, Opus 1,49 van 2 (kosten $0,0007 / $0,0016 / $0,0215 per vraag); alle drie weigeren onbeantwoordbare vragen 5/5. Broncontrole: 42/42 foute beweringen gevonden, maar 30–37 % van de juiste afgekeurd. Totale kosten $2,51 van het budget van $10. De eerdere proefsetcijfers (hybrid beter dan vector) waren optimistisch omdat ik erop had afgesteld.
