@@ -127,3 +127,75 @@ Graph en hybrid search (proefset van 104 artikelen, 16 graph-vragen met gouden b
 De graph helpt bij vragen met een persoon of object dat in meerdere artikelen voorkomt (Izaak Jan Kranendonk: bronnen op plaats 1 en 2 in plaats van 3 en 2) en is precies (P@3 0,98 alleen graph), maar vindt weinig (R@10 0,78). Bij algemene vragen schaadt hij: op de controlevragen zakt R@1 van 0,77 naar 0,70, doordat een gekoppelde entiteit het juiste artikel naar plaats 2 schuift. Het zoeken met alternatieve namen voegde in deze pool niets toe. Een eerste, ruimere herkenning van namen in vragen deed duidelijk meer kwaad (R@1 0,52 op de controlevragen); de huidige herkenning is bewust streng (hoofdletter, geen plaatsnamen, achternaam alleen bij personen). De graph is zo goed als de extractie: 27% van de entiteiten is `ONBEKEND`, 21% van de relaties `OVERIG`, en met 104 artikelen is de graph dun verbonden. Of de graph in het hele archief meer oplevert, is hier niet te meten.
 
 Kostenraming voor 19.985 records (`GraafKostenMain`): het hergebruiken van de analyses uit R7p is de enige post met echte kosten ($3,75 met C, $230 met D, lokaal A $0 maar circa 106 uur). De graph bouwen met regels kost geen modelaanroepen: bouwen circa 37 s, opslaan circa 38 minuten (de fuzzy naamvergelijking groeit met macht 2,2, dus begrenzen per type en beginletters), 0,2 GB. Optionele modelstappen, niet uitgevoerd: open kandidaatkoppelingen beoordelen circa $0,12 (C) tot $3,82 (D), onbekende namen indelen $0,42 tot $13,76 en overige relatieteksten indelen $0,15 tot $4,97. Aanbevolen ontwerp: een gesloten lijst relatietypen in de extractieprompt, per analyse een kandidaatlimiet bij veelvoorkomende achternamen, en herbouwen per bronverzameling.
+
+Snelheid en zoekroutes (R9p), op het hele archief (schema `volledig`, 19.985 records) met de 53 vragen uit R5p–R8p waarvan alle gouden bronnen in het archief staan (de vier fictieve controleartikelen zijn weggelaten). Geen modelaanroepen; alle tijden zijn zonder taalmodel.
+
+```sh
+mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.HnswMainKt              # 1. HNSW bouwen en vergelijken met exact
+mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.FuzzyMainKt             # 2. fuzzy search met EXPLAIN ANALYZE
+mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.RouterMainKt            # 3. QueryRouter en pad zoeken
+mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.ParallelMainKt          # 4. parallel zoeken en de vier tijden
+mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.CacheMainKt             # 5. caching en de test op verouderde resultaten
+mvn -pl module-3/hkh-zoekproeftuin compile exec:java -Dmain.class=nl.robbertvdzon.hkh.zoek.SnelheidBenchmarkMainKt # 6. vergelijkingstabel
+```
+
+**HNSW** (index op `embedding::vector(1024)`, m=16, ef_construction=64): bouwen duurt 11,5 s, de index is 151 MB naast 108 MB aan vectoren. PostgreSQL gebruikt hem alleen als de query dezelfde uitdrukking bevat (`EXPLAIN ANALYZE`: Seq Scan 63 ms tegen Index Scan 7,5 ms). Overlap met exact is gemeten over 341 vraagvectoren (53 vragen plus 300 documentvectoren), Recall op de 53 vragen:
+
+| Zoekmethode | Zoektijd (database) | Overlap@10 | Overlap@50 | Recall@10 | Recall@50 |
+|---|---:|---:|---:|---:|---:|
+| Exact | 124,6 ms | 100% | 100% | 0,623 | 0,694 |
+| HNSW ef_search=10 | 2,3 ms | 90,9% | 21,2% | 0,412 | 0,412 |
+| HNSW ef_search=50 | 3,8 ms | 95,5% | 94,1% | 0,591 | 0,659 |
+| HNSW ef_search=100 | 4,5 ms | 97,0% | 96,8% | 0,610 | 0,678 |
+| HNSW ef_search=200 | 5,5 ms | 98,4% | 98,5% | 0,623 | 0,697 |
+
+ef_search moet minstens zo groot zijn als het aantal gevraagde resultaten (50), anders geeft de index er minder terug. Gekozen: 100, voor een kleine kwaliteitsverlies (Recall@10 0,610 tegen 0,623) en 28 keer zo snel. Het embedden van de vraag (Ollama) komt er circa 20–27 ms bij.
+
+**Fuzzy search**: het origineel zet `term <% search_text` in een `CASE` in de SELECT-lijst, waardoor PostgreSQL de gelijkenis voor elk document uitrekent (Seq Scan, 922 ms voor één term). In `IndexedTrigramSearchEngine` staat de voorwaarde in een `WHERE` binnen een lateral join, en kapt de top 50 af vóór de brontekst wordt opgehaald: dan gebruikt PostgreSQL de GIN-trigramindex (Bitmap Index Scan, 14,7 ms voor dezelfde term). Termen die in meer dan 1.000 documenten voorkomen ("Heemskerk", "kerk") worden overgeslagen, want daar scant PostgreSQL terecht alles (1,5 s per term) en full-text search vindt ze al.
+
+| Fuzzy search (53 vragen) | Gem. tijd | p95 | Recall@10 | Recall@50 | Zelfde top 50 als origineel |
+|---|---:|---:|---:|---:|---:|
+| Origineel | 2.386 ms | 3.808 ms | 0,667 | 0,773 | – |
+| Met trigramindex | 292 ms | 853 ms | 0,667 | 0,773 | 53 van 53 |
+| Idem, zonder niet-selectieve termen | 239 ms | 650 ms | 0,671 | 0,770 | 46 van 53 |
+
+De overgebleven trage vragen bevatten algemene woorden onder de grens ("kerk", "kapel", "pastoor": 1,5 s); fuzzy blijft daardoor de langzaamste bron.
+
+**QueryRouter** (`RuleBasedQueryRouter`, regels in `router.*` in de properties): twee namen plus "verbonden" of "tussen … en" geeft `GRAPH_PATH`; foto's, documenten of een adres geeft `HYBRID`; een feitvraag (wanneer, wie, waar, …) over een benoemde entiteit geeft `GRAPH_FACT`; een brede vraag zonder eigennaam geeft `HYBRID_RAG`; anders `HYBRID`. Een graph-route zonder feiten valt terug op hybrid. Van de 53 vragen gingen 21 naar `GRAPH_FACT` (4 vielen terug), 23 naar `HYBRID`, 9 naar `HYBRID_RAG`.
+
+| Route (53 vragen) | Vragen | Recall@10 router | Recall@10 altijd hybrid | Eerste goed router | Eerste goed hybrid | Tijd router | Tijd hybrid |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| GRAPH_FACT | 21 | 0,76 | 0,81 | 0,76 | 0,62 | 119 ms | 243 ms |
+| HYBRID | 23 | 0,73 | 0,73 | 0,48 | 0,48 | 177 ms | 178 ms |
+| HYBRID_RAG | 9 | 0,31 | 0,31 | 0,33 | 0,33 | 415 ms | 416 ms |
+
+Pad zoeken werkt (J. Veld → Bakkerij De Molen → Kade 12, 67 ms), maar de graph bevat 104 artikelen en de naamherkenning is streng: bij drie van vier verbindingsvragen werd maar één van de twee namen gekoppeld ("familie Koedijk" en "advocatenkantoor Mellema" beginnen met een kleine letter) en bij twee bestaat geen pad. Die vallen terug op hybrid. De route `HYBRID_RAG` levert alleen de bronnen; het antwoord schrijven (1,2–18 s) valt buiten deze meting.
+
+**Parallel zoeken** (`ParallelProgressiveSearch`, zelfde bronnen na elkaar tegenover tegelijk, 53 vragen × 3):
+
+| Uitvoering | Eerste zoekresultaat | Eerste onderbouwd feit | Alle zoekresultaten | Totale responstijd | p95 |
+|---|---:|---:|---:|---:|---:|
+| Na elkaar | 7,6 ms | 224 ms (bij 57% van de vragen) | 316 ms | 316 ms | 736 ms |
+| Tegelijk | 6,4 ms | 25 ms (bij 57% van de vragen) | 245 ms | 245 ms | 653 ms |
+
+Per bron (tegelijk): full-text 8,7 ms, graph 23 ms, vector 41 ms, fuzzy 242 ms. Het eerste resultaat komt bijna altijd van full-text (52 van 53 vragen). Parallel scheelt 70 ms omdat fuzzy alles domineert; het eerste onderbouwde feit staat na na elkaar pas na 224 ms omdat de graph als laatste aan de beurt is, tegelijk na 25 ms.
+
+**Caching** (`CachingEmbeddingService`, `CachingSearchEngine`, `PostgresIndexVersionProvider`): een nieuwe vraag kost 27 ms voor de embedding en 246 ms voor het zoeken; dezelfde vraag opnieuw 0,04 ms en 0,008 ms. De cachesleutel van zoekresultaten bevat zoekmachine, vraag, zoektermen en een vingerafdruk van de index (aantal documenten plus hashes van tekst en vectoren; 21 ms te berekenen op het hele archief, daarom hooguit elke seconde). Test in een tijdelijk schema: een woord dat in een document wordt toegevoegd, wordt na het herbouwen van de index direct gevonden (1 resultaat), terwijl een cache zonder vingerafdruk nog het oude, lege resultaat geeft. Een wijziging wordt hooguit `cache.index.ttl.ms` later opgemerkt.
+
+**Vergelijking op het hele archief** (53 vragen):
+
+| Variant | Recall@10 | Precision@10 | Eerste is goed | Gem. tijd | p95 |
+|---|---:|---:|---:|---:|---:|
+| Exact vectorzoeken | 0,623 | 0,083 | 0,51 | 165 ms | 176 ms |
+| HNSW vectorzoeken | 0,610 | 0,083 | 0,49 | 38 ms | 55 ms |
+| Hybrid origineel (exact vector, fuzzy zonder index) | 0,689 | 0,094 | 0,51 | 2.410 ms | 3.860 ms |
+| Hybrid geoptimaliseerd (HNSW, fuzzy met index) | 0,689 | 0,094 | 0,51 | 245 ms | 661 ms |
+| Hybrid geoptimaliseerd + graph | 0,732 | 0,106 | 0,68 | 244 ms | 647 ms |
+| Hybrid geoptimaliseerd + router | 0,668 | 0,100 | 0,57 | 195 ms | 660 ms |
+| Hybrid geoptimaliseerd met cache | 0,689 | 0,094 | 0,51 | 73 ms* | 360 ms* |
+
+\* Gemiddelde van drie rondes, de eerste koud; een treffer kost 0,008 ms.
+
+Op de pool van 104 artikelen (47 vragen) is hybrid al zo goed als verzadigd (Recall@10 0,996); graph erbij verandert daar niets, de router is met 40 ms iets sneller maar met Recall@10 0,909 minder volledig, en alleen graph haalt 0,501.
+
+**Onderzoeksvraag**: hybrid search is 10× sneller geworden (2,4 s naar 245 ms gemiddeld, bronnen en eerste feiten na enkele tot tientallen milliseconden), maar de kwaliteit wordt er niet door beter of slechter: Recall@10 0,69 en bij de helft van de vragen staat de eerste bron goed. Gemiddeld ligt het binnen enkele honderden milliseconden, het p95 (650 ms) niet, door de fuzzy search op algemene woorden. De graph helpt waar een vraag over een bekende entiteit gaat (eerste goed 0,51 naar 0,68 op het hele archief), maar dekt maar 104 artikelen. De router is sneller bij feitvragen (119 tegenover 243 ms) maar geeft een lagere recall (0,67 tegenover 0,69): hij hoort feiten te tonen met bronnen, niet de zoekresultaten te vervangen. Een volgende stap: fuzzy alleen als full-text en vector weinig opleveren, en de graph voor het hele archief bouwen.
