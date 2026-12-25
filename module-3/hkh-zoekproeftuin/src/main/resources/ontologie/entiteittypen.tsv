@@ -1,0 +1,23 @@
+# id <tab> bovenliggend type <tab> betekenis <tab> naampatroon (regex op de naam in kleine letters; leeg = geen patroon)
+# De volgorde bepaalt de voorrang: de eerste regel waarvan het patroon past, wint. Een type zonder patroon wordt op een andere manier
+# bepaald (persoonsnaam, bekende locatie) of komt uit het domein of bereik van de relatie.
+# Nieuwe typen of woorden toevoegen is genoeg om het volledige archief te verwerken; de code hoeft niet te veranderen.
+ENTITEIT		Wortel van alle entiteitstypen	
+PERSOON	ENTITEIT	Een mens, met minstens een voornaam of initialen en een achternaam	
+LOCATIE	ENTITEIT	Een plek op de kaart	
+PLAATS	LOCATIE	Dorp, stad, regio of land (staat in bekende-locaties.tsv)	
+ADRES	LOCATIE	Straat met huisnummer, een locatie met een vast adres	(straat|laan|weg|plein|kade|steeg|dijk|singel|pad|gracht|dreef|straatweg|lei|hof|park)\s+\d+
+STRAAT	LOCATIE	Straat, weg, plein of kade zonder huisnummer	(straat|laan|weg|plein|kade|steeg|dijk|singel|pad|gracht|dreef|straatweg|lei)$
+BEGRAAFPLAATS	LOCATIE	Kerkhof of begraafplaats	(kerkhof|begraafplaats)
+PERCEEL	LOCATIE	Stuk land, weide of gebied	\b(weide|weijtie|croft|camp|akker|perceel|stuk land|polder|duingebied|duinreservaat|terrein|hofstede|hoeve|duinen|bos|partij land)\b|(weide|croft|camp|akker|polder)\b
+GEBOUW	ENTITEIT	Een bouwwerk	\b(kasteel|slot|station|hotel|kazerne|gebouw|raadhuis|gemeentehuis|tolhek|postkantoor|politiebureau|gashouder|viaduct|flat|pand|fort)\b|(schuur|school|molen|tehuis|toren|poort|brug|bunker)\b
+KERK	GEBOUW	Kerk, kapel of klooster	\b(abdij|klooster|basiliek|kathedraal|kerk|kapel)|(kerk|kapel)\b
+WONING	GEBOUW	Woonhuis	\b(huis|woning|woonhuis|boerderij|villa|buurhuizen|woningen)\b|(huis|woning|boerderij|villa)\b
+ORGANISATIE	ENTITEIT	Een groep mensen of een bedrijf met een naam	
+BEDRIJF	ORGANISATIE	Winkel, fabriek of ander bedrijf	\b(zaak|bank|garage|firma|bedrijf|café|cafe|krant|courant|nuon|hoogovens|winkel|supermarkt)|(bakkerij|drogisterij|fabriek|maatschappij|slagerij|fietsenhandel|boekhandel|zadelmakerij|timmerbedrijf|tuinderij|kwekerij|winkel)\b|\bn\.?v\.?(\s|$)|\bb\.?v\.?(\s|$)
+VERENIGING	ORGANISATIE	Vereniging, kerkelijke gemeenschap of stichting	(vereniging|\bkring\b|\bclub\b|stichting|parochie|congregatie|genootschap|\bbond\b|korps|schutterij|\bkoor\b|\bhkh\b|college|tempeliers|\bfamilie\b|\bfam\.)
+OVERHEID	ORGANISATIE	Gemeente, provincie of ander overheidsorgaan	\b(gemeente|provincie|rijk|gemeenteraad|waterschap|ministerie|raad)\b
+GEBEURTENIS	ENTITEIT	Iets dat op een bepaald moment gebeurde	\b(optocht|storm|bevrijding|oorlog|veiling|fusie|brand|branden|overstroming|opening|vergadering|stemming|razzia|inval|ramp|volksfeest)\b|(feest)\b
+BRON	ENTITEIT	Een tekst of afbeelding, bijvoorbeeld een artikel, foto of akte	\b(artikel|heemskring|boek|foto|akte|brief|leenbrief|registratie|bevolkingsregister|tijdschrift|jaargang|ansichtkaart|krantenartikel|ausweis|aflevering|termijnbrief)|(artikel|brief|boek|foto|akte|register)\b
+VOORWERP	ENTITEIT	Een ding dat je kunt aanwijzen	(\bklok\b|schip\b|distributiestamkaart|lakzegel|\bvlag\b|\bfiets\b|\bauto\b|kunstwerk|\bkaart\b)
+ONBEKEND	ENTITEIT	Nog niet te typeren (algemeen woord of beschrijving)	

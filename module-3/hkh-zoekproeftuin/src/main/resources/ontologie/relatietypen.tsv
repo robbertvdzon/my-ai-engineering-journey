@@ -1,0 +1,44 @@
+# id <tab> bovenliggend type <tab> betekenis <tab> object (ENTITEIT of WAARDE) <tab> domein <tab> bereik <tab> functioneel <tab> toestand <tab> bevestigend <tab> volgen <tab> patroon
+# functioneel: een onderwerp heeft hooguit één waarde (twee verschillende jaartallen zijn een tegenspraak).
+# toestand: de relatie geldt een periode; een jaartal is dan het begin (of het einde bij 'tot').
+# bevestigend: gelijke waarden bij twee gelijknamige personen zijn een aanwijzing dat het dezelfde persoon is.
+# volgen: de relatie mag worden gevolgd bij het zoeken naar verbonden entiteiten (algemene relaties maken van elke plaats een knooppunt).
+# patroon: regex op de relatietekst in kleine letters. De eerste regel die past, wint; wat nergens past wordt OVERIG.
+RELATIE		Wortel van alle relatietypen	ENTITEIT			nee	nee	nee	nee	
+GEBOREN_OP	RELATIE	Geboortedatum of -jaar	WAARDE	PERSOON		ja	nee	ja	nee	geboren op|geboortedatum|is geboren$|^geboren$
+GEBOREN_IN	RELATIE	Geboorteplaats	ENTITEIT	PERSOON	PLAATS	ja	nee	ja	ja	geboren (in|te)\b|geboorteplaats|komt uit
+OVERLEDEN_OP	RELATIE	Overlijdensdatum of -jaar	WAARDE	PERSOON		ja	nee	ja	nee	overleed op|overleden op|overlijdensdatum|overleed|overleden$
+OVERLEDEN_IN	RELATIE	Plaats van overlijden	ENTITEIT	PERSOON	PLAATS	ja	nee	ja	ja	overleed in|overleden in|stierf
+LEVENSPERIODE	RELATIE	Begin- en eindjaar van het leven	WAARDE	PERSOON		ja	nee	ja	nee	^leefde|levensjaren|leefde van
+BEROEP	RELATIE	Beroep of functie	WAARDE	PERSOON		nee	ja	ja	nee	beroep|land- en tuinbouwer|was (de )?(burgemeester|pastoor|piloot|leidster|koster|bouwer)|burgemeester in|opdrachtgever|leverancier
+FAMILIE	RELATIE	Familie- of gezinsrelatie	ENTITEIT	PERSOON	PERSOON	nee	nee	nee	ja	
+GEHUWD_MET	FAMILIE	Huwelijk (ook weduwe of weduwnaar van)	ENTITEIT	PERSOON	PERSOON	nee	ja	ja	ja	getrouwd|gehuwd|weduwe van|weduwnaar van|vrouw van|man van|echtgeno|huwelijk met
+KIND_VAN	FAMILIE	Kind van	ENTITEIT	PERSOON	PERSOON	nee	nee	ja	ja	kinderen van|zoon van|dochter van|schoondochter|kind van|kinderen zijn
+OUDER_VAN	FAMILIE	Ouder van	ENTITEIT	PERSOON	PERSOON	nee	nee	ja	ja	vader van|moeder van|vader en voogd van|vader en moeder
+VOOGD_VAN	FAMILIE	Voogd van	ENTITEIT	PERSOON	PERSOON	nee	ja	ja	ja	voogd|bijgestaan door
+AUTEUR_VAN	RELATIE	Schrijver van een artikel	ENTITEIT	PERSOON	BRON	nee	nee	nee	nee	auteur|schreef|schreven|schrijft|ondertekende|mailt|geschreven|schrijvers
+AFGEBEELD_OP	RELATIE	Staat op een foto	ENTITEIT	ENTITEIT	BRON	nee	nee	nee	nee	op de foto|staan op de foto|te zien|toont|getoond|poseert|poseren|verbeeldt
+VERMELD_BIJ	RELATIE	Wordt in de bron genoemd	ENTITEIT			nee	nee	nee	nee	vermeld|genoemd|vermeldt|noemt|aangeduid|staat (op|in) het|wordt ook genoemd|aanwezig
+HEET	RELATIE	Naam, bijnaam of aanduiding	WAARDE			nee	nee	nee	nee	genaamd|luidt|onder de naam|heet|naam|aanduiding|aangeduid als
+WOONT_IN	RELATIE	Woonplaats of adres van een persoon	ENTITEIT	PERSOON	LOCATIE	nee	ja	ja	ja	woont|woonde|woonden|wonen|woonachtig|verhuisd|verhuizen
+EIGENAAR_VAN	RELATIE	Eigendom	ENTITEIT	PERSOON	ENTITEIT	nee	ja	ja	ja	eigenaar|eigendom|in het bezit|bezat|toenmalig eigenaar|was van
+KOOP	RELATIE	Koop of verkoop	ENTITEIT	PERSOON	ENTITEIT	nee	nee	ja	ja	kocht|koopt|kochten|koper|verkocht|verkoper|neemt over|nam over|nam de zaak over
+LID_VAN	RELATIE	Lid of bestuurder van een organisatie	ENTITEIT	PERSOON	ORGANISATIE	nee	ja	ja	ja	lid van|bestuurslid|voorzitten|in dienst van|beheerders van|was leidster|congregatie
+BEVAT	RELATIE	Bestaat uit of omvat	ENTITEIT			nee	nee	nee	ja	omvat|omvatten|bevat|bestaat uit|telde|bevat rubrieken
+DEEL_VAN	RELATIE	Maakt deel uit van	ENTITEIT			nee	nee	nee	ja	behoort tot|maakt deel uit van|deel van|was het (begin|eind) van
+GAAT_OVER	RELATIE	Onderwerp van een tekst	ENTITEIT	BRON		nee	nee	nee	nee	gaat over|handelt over|blikt terug op|trekt een parallel|schreef over|gaat in op
+VINDT_PLAATS	RELATIE	Plaats of moment van een gebeurtenis	WAARDE	GEBEURTENIS		nee	nee	nee	nee	vond plaats|vindt plaats|wordt gehouden|werd gehouden|ontstond|ontstaan
+GEVESTIGD_AAN	RELATIE	Locatie van een gebouw, bedrijf of perceel	ENTITEIT	ENTITEIT	LOCATIE	nee	ja	ja	ja	gelegen|ligt|lag|liggen|lagen|staat aan|stond aan|stond op|staat op een|gevestigd|had als adres|bevindt zich|bevonden|woonden op|huisvestte|gehuisvest|staat in|stond in|stond|staat$|staan aan
+GRENST_AAN	RELATIE	Ligt naast	ENTITEIT	LOCATIE	LOCATIE	nee	ja	nee	ja	grenst|begrensd|belend|ten (noorden|oosten|zuiden|westen)|naast|strekt van|rechts van|links van|achter
+IS_EEN	RELATIE	Soort of type	WAARDE			nee	nee	nee	nee	^(is|was|zijn|waren|wordt|werd) ?(een|van het type|het type|tevens|ooit|toen|later|of is)?$|van het type|gebouwd als|beschermd als|is een
+GEBOUWD_IN	RELATIE	Bouwjaar of oprichting	WAARDE			ja	nee	ja	nee	gebouwd|tot stand gekomen|gesticht|dateert uit|opgericht|ontwikkeld|bijgebouwd|gebouwd als|bouwer
+GESLOOPT_IN	RELATIE	Sloop of verdwijning	WAARDE			ja	nee	ja	nee	gesloopt|afgebroken|verwoest|opgeheven|verdween|verbeurd
+GEOPEND_IN	RELATIE	Opening of ingebruikname	WAARDE			ja	nee	ja	nee	geopend|in gebruik genomen|in gebruik worden genomen|ingevuld
+VERBOUWD	RELATIE	Verbouwing	WAARDE			nee	nee	nee	nee	verbouwd|hersteld|gerestaureerd|uitgebreid
+HEEFT_NUMMER	RELATIE	Nummer, ISSN of monumentnummer	WAARDE			nee	nee	nee	nee	issn|nummer|monumentnummer|distributiestamkaart
+HEEFT_BEDRAG	RELATIE	Een geldbedrag	WAARDE			nee	nee	nee	nee	bedrag|bedraagt|gulden|geld
+HEEFT_OPPERVLAKTE	RELATIE	Grootte of oppervlakte	WAARDE			nee	nee	nee	nee	oppervlakte|groot|grootte|strekt
+HEEFT_GESLACHT	RELATIE	Geslacht	WAARDE	PERSOON		ja	nee	nee	nee	geslacht
+VERPLAATST_NAAR	RELATIE	Een verhuizing of reis	ENTITEIT	PERSOON	PLAATS	nee	nee	nee	ja	vertrok|reisde|emigr|loopt naar|marcheren|kwamen aan in|naar
+HEEFT_EIGENSCHAP	RELATIE	Algemene eigenschap	WAARDE			nee	nee	nee	nee	^(had|heeft|bezit|had een|heeft een|had als|heeft als)$|^had als|^heeft als
+OVERIG	RELATIE	Nog niet ingedeeld (de oorspronkelijke tekst blijft bewaard)	ENTITEIT			nee	nee	nee	ja	
